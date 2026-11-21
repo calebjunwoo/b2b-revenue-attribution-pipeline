@@ -1,0 +1,386 @@
+[
+ {
+  "expected": {
+   "campaign_id": "2001",
+   "channel": "paid_search",
+   "level": "direct",
+   "status": "attributed"
+  },
+  "kind": "contact",
+  "note": "gclid가 click_view에 있고 UTM과 일치",
+  "ref": 90001
+ },
+ {
+  "expected": {
+   "campaign_id": "2102",
+   "channel": "paid_search",
+   "level": "direct",
+   "status": "attributed"
+  },
+  "kind": "contact",
+  "note": "UTM 없이 gclid만 (USD/LA 계정 캠페인)",
+  "ref": 90002
+ },
+ {
+  "expected": {
+   "campaign_id": "2002",
+   "channel": "paid_search",
+   "level": "declared",
+   "status": "attributed"
+  },
+  "kind": "contact",
+  "note": "UTM 캠페인 이름(대소문자·공백 변형)",
+  "ref": 90003
+ },
+ {
+  "expected": {
+   "campaign_id": "2003",
+   "channel": "paid_search",
+   "level": "declared",
+   "status": "attributed"
+  },
+  "kind": "contact",
+  "note": "UTM에 campaign id",
+  "ref": 90004
+ },
+ {
+  "expected": {
+   "campaign_id": null,
+   "channel": "paid_search",
+   "level": "aggregate_only",
+   "status": "attributed"
+  },
+  "kind": "contact",
+  "note": "google/cpc 이지만 캠페인 없음",
+  "ref": 90005
+ },
+ {
+  "expected": {
+   "campaign_id": null,
+   "channel": "paid_search",
+   "level": "aggregate_only",
+   "status": "attributed"
+  },
+  "kind": "contact",
+  "note": "HubSpot original source=PAID_SEARCH 만 있음",
+  "ref": 90006
+ },
+ {
+  "expected": {
+   "campaign_id": null,
+   "channel": "paid_search",
+   "level": "aggregate_only",
+   "status": "attributed"
+  },
+  "kind": "contact",
+  "note": "gbraid만 (개별 클릭 조회 불가)",
+  "ref": 90007
+ },
+ {
+  "expected": {
+   "campaign_id": null,
+   "channel": null,
+   "level": "unknown",
+   "reason": "no_tracking_evidence",
+   "status": "unknown"
+  },
+  "kind": "contact",
+  "note": "추적 근거 없음",
+  "ref": 90008
+ },
+ {
+  "expected": {
+   "campaign_id": null,
+   "channel": null,
+   "level": "unknown",
+   "reason": "gclid_not_in_click_view",
+   "status": "unknown"
+  },
+  "kind": "contact",
+  "note": "gclid가 click_view에 없음",
+  "ref": 90009
+ },
+ {
+  "expected": {
+   "campaign_id": null,
+   "channel": null,
+   "level": "unknown",
+   "reason": "click_vs_utm_conflict",
+   "status": "conflicted"
+  },
+  "kind": "contact",
+  "note": "gclid 캠페인(2001) ≠ UTM 캠페인(2101)",
+  "ref": 90010
+ },
+ {
+  "expected": {
+   "campaign_id": "2002",
+   "channel": "paid_search",
+   "contact_count": 2,
+   "lead_month": "2026-09",
+   "level": "direct",
+   "status": "attributed"
+  },
+  "kind": "person",
+  "note": "중복 contact 2개, 같은 캠페인 → 한 사람, direct",
+  "ref": 90011
+ },
+ {
+  "expected": {
+   "campaign_id": null,
+   "channel": null,
+   "contact_count": 2,
+   "level": "unknown",
+   "reason": "duplicate_contacts_disagree",
+   "status": "conflicted"
+  },
+  "kind": "person",
+  "note": "중복 contact 간 캠페인 불일치",
+  "ref": 90012
+ },
+ {
+  "expected": {
+   "campaign_id": null,
+   "channel": "email",
+   "level": "declared",
+   "status": "attributed"
+  },
+  "kind": "contact",
+  "note": "광고 외 채널 UTM (email)",
+  "ref": 90013
+ },
+ {
+  "expected": {
+   "lead_date": "2026-10-01",
+   "lead_month": "2026-10"
+  },
+  "kind": "person",
+  "note": "UTC 9/30 → 멜버른 10/1 00:30 (AEST)",
+  "ref": 90014
+ },
+ {
+  "expected": {
+   "lead_date": "2026-11-01",
+   "lead_month": "2026-11"
+  },
+  "kind": "person",
+  "note": "UTC 10/31 → 멜버른 11/1 00:15 (AEDT, DST 후)",
+  "ref": 90015
+ },
+ {
+  "expected": {
+   "lead_date": "2026-10-31",
+   "lead_month": "2026-10"
+  },
+  "kind": "person",
+  "note": "UTC 10/31 12:45 → 멜버른 10/31 23:45",
+  "ref": 90016
+ },
+ {
+  "expected": {
+   "excluded": true
+  },
+  "kind": "contact",
+  "note": "보관(삭제)된 contact는 staging 제외",
+  "ref": 90017
+ },
+ {
+  "expected": {
+   "contact_count": 1
+  },
+  "kind": "person",
+  "note": "이메일 없음 → 다른 사람으로 유지(병합 금지)",
+  "ref": 90018
+ },
+ {
+  "expected": {
+   "contact_count": 1
+  },
+  "kind": "person",
+  "note": "이메일 없음 → 다른 사람으로 유지(병합 금지)",
+  "ref": 90118
+ },
+ {
+  "expected": {
+   "campaign_id": null,
+   "channel": "paid_search",
+   "level": "aggregate_only",
+   "status": "attributed"
+  },
+  "kind": "contact",
+  "note": "캠페인 이름 오타 → 캠페인 확정 불가",
+  "ref": 90019
+ },
+ {
+  "expected": {
+   "mql_date": null,
+   "sql_date": "2026-10-05"
+  },
+  "kind": "person",
+  "note": "SQL 단계인데 MQL 진입일 없음 → MQL 미집계",
+  "ref": 90020
+ },
+ {
+  "expected": {
+   "campaign_id": "2001",
+   "channel": "paid_search",
+   "level": "direct",
+   "status": "attributed",
+   "won_month": "2026-10"
+  },
+  "kind": "deal",
+  "note": "단일 contact(direct) + 고아 association 무시",
+  "ref": 80001
+ },
+ {
+  "expected": {
+   "campaign_id": null,
+   "level": "unknown",
+   "reason": "associated_persons_disagree",
+   "status": "conflicted"
+  },
+  "kind": "deal",
+  "note": "N:M, 연결 contact 캠페인이 다름(2001 vs 2002)",
+  "ref": 80002
+ },
+ {
+  "expected": {
+   "campaign_id": "2002",
+   "channel": "paid_search",
+   "currency": "NZD",
+   "level": "direct",
+   "status": "attributed"
+  },
+  "kind": "deal",
+  "note": "중복(비대표) contact에 연결 → 사람 단위로 귀속",
+  "ref": 80003
+ },
+ {
+  "expected": {
+   "campaign_id": "2003",
+   "channel": "paid_search",
+   "level": "declared",
+   "status": "attributed"
+  },
+  "kind": "deal",
+  "note": "unknown + declared(2003) → declared",
+  "ref": 80004
+ },
+ {
+  "expected": {
+   "campaign_id": null,
+   "level": "unknown",
+   "reason": "no_associated_contacts",
+   "status": "unknown"
+  },
+  "kind": "deal",
+  "note": "association 없음",
+  "ref": 80005
+ },
+ {
+  "expected": {
+   "amount_base": null,
+   "campaign_id": "2002",
+   "level": "declared",
+   "status": "attributed"
+  },
+  "kind": "deal",
+  "note": "환율 없는 JPY → 매출 합계 제외",
+  "ref": 80006
+ },
+ {
+  "expected": {
+   "amount_base": null,
+   "campaign_id": "2003",
+   "level": "declared",
+   "status": "attributed"
+  },
+  "kind": "deal",
+  "note": "수주했으나 금액 NULL",
+  "ref": 80007
+ },
+ {
+  "expected": {
+   "excluded": true
+  },
+  "kind": "deal",
+  "note": "보관(삭제)된 deal 제외",
+  "ref": 80008
+ },
+ {
+  "expected": {
+   "campaign_id": null,
+   "channel": "email",
+   "level": "declared",
+   "status": "attributed",
+   "won_month": "2026-11"
+  },
+  "kind": "deal",
+  "note": "UTC 10/31 마감 → 멜버른 11/1 (11월 매출)",
+  "ref": 80009
+ },
+ {
+  "expected": {
+   "campaign_id": "2102",
+   "currency": "USD",
+   "level": "direct",
+   "status": "attributed"
+  },
+  "kind": "deal",
+  "note": "USD 수주, 1:N 의 첫 deal",
+  "ref": 80010
+ },
+ {
+  "expected": {
+   "campaign_id": "2102",
+   "level": "direct",
+   "status": "attributed"
+  },
+  "kind": "deal",
+  "note": "1:N 의 두 번째 deal",
+  "ref": 80011
+ },
+ {
+  "expected": {
+   "campaign_id": null,
+   "channel": "paid_search",
+   "level": "aggregate_only",
+   "status": "attributed"
+  },
+  "kind": "deal",
+  "note": "aggregate_only + unknown → aggregate_only",
+  "ref": 80012
+ },
+ {
+  "expected": {
+   "level": "aggregate_only",
+   "pipeline": "renewals",
+   "status": "attributed"
+  },
+  "kind": "deal",
+  "note": "renewals 파이프라인 → 신규 KPI 제외",
+  "ref": 80013
+ },
+ {
+  "expected": {
+   "campaign_id": null,
+   "level": "unknown",
+   "reason": "associated_person_conflicted",
+   "status": "conflicted"
+  },
+  "kind": "deal",
+  "note": "충돌 사람에 연결 → conflicted",
+  "ref": 80014
+ },
+ {
+  "expected": {
+   "campaign_id": null,
+   "level": "unknown",
+   "reason": "no_associated_contacts",
+   "status": "unknown"
+  },
+  "kind": "deal",
+  "note": "보관된 contact에만 연결 → unknown",
+  "ref": 80015
+ }
+]
