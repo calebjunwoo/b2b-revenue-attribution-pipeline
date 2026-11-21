@@ -35,7 +35,7 @@
   "value": "679"
  },
  "2026-08|ga4_sessions_paid_search": {
-  "completeness": "0.9194",
+  "completeness": "0.9677",
   "join_coverage": null,
   "value": "12030"
  },
@@ -130,7 +130,7 @@
   "value": "4451.8767"
  },
  "2026-09|ga4_generate_lead_events": {
-  "completeness": "0.9722",
+  "completeness": "0.9667",
   "join_coverage": null,
   "value": "781"
  },
@@ -230,7 +230,7 @@
   "value": "2042.4563"
  },
  "2026-10|ga4_generate_lead_events": {
-  "completeness": "0.9839",
+  "completeness": "1.0000",
   "join_coverage": null,
   "value": "723"
  },

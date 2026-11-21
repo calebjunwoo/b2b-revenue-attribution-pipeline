@@ -206,6 +206,7 @@ class Gen:
                 ("newsletter", "email", "nov_newsletter"),
                 ("linkedin", "paid_social", "abm_q4"),
             ]
+            day_rows = []
             for src, med, camp in dims:
                 sessions = self.rng.randint(20, 400)
                 row = {
@@ -223,12 +224,17 @@ class Gen:
                     },
                     "requested_at": iso(datetime.combine(d + timedelta(days=1), time(7, 0), UTC)),
                 }
-                self.out["ga4_reports"].append(row)
+                day_rows.append(row)
                 if (DATA_END - d).days < 3:  # 최근 3일은 처리 지연으로 다시 요청된 스냅샷 존재
                     r2 = json.loads(json.dumps(row))
                     r2["metric_json"]["sessions"] = sessions + self.rng.randint(1, 15)
                     r2["requested_at"] = iso(datetime.combine(DATA_END + timedelta(days=1), time(9, 0), UTC))
-                    self.out["ga4_reports"].append(r2)
+                    day_rows.append(r2)
+            # thresholding 은 GA4 응답(보고서) 단위 표시 → 그 날짜의 모든 행에 같은 값 (v2: 행 단위 → 일 단위)
+            thr = day_rows[0]["report_metadata"]["subject_to_thresholding"]  # 그날 첫 draw 로 결정 (약 3% 일자)
+            for r in day_rows:
+                r["report_metadata"]["subject_to_thresholding"] = thr
+            self.out["ga4_reports"].extend(day_rows)
 
     def gen_fx(self):
         for ccy, start in sorted(FX_CURRENCIES.items()):
@@ -621,7 +627,7 @@ def write_tenant(tenant: str, seed: int, n_contacts: int, out_dir: Path, golden:
     g = Gen(tenant, seed, n_contacts)
     data = g.run(golden)
     out_dir.mkdir(parents=True, exist_ok=True)
-    manifest = {"tenant_id": tenant, "seed": seed, "generator": "rie.generate v1", "files": {}}
+    manifest = {"tenant_id": tenant, "seed": seed, "generator": "rie.generate v2", "files": {}}
     for name in FILES:
         rows = data[name]
         if name == "fx_rates" and tenant != "tenant1":

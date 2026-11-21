@@ -39,7 +39,7 @@
 | `dimension_json` | `sessionSource`, `sessionMedium`, `sessionCampaignName` (세션 단위 차원). |
 | `metric_json.sessions` | 세션 수. **사람 수가 아니다.** |
 | `metric_json["keyEvents:generate_lead"]` | key event 수. **CRM contact 생성과 같지 않다.** |
-| `report_metadata.subject_to_thresholding` | true 면 일부 행이 숨겨졌을 수 있다 → completeness 감소 + 경고. **[확인 필요]** Data API 응답 metadata 의 실제 필드명. |
+| `report_metadata.subject_to_thresholding` | 응답(그 날짜 보고서) 단위 표시. true 면 그날 일부 행이 숨겨졌을 수 있다 → 그날 모든 행이 completeness 에서 빠지고 경고. **[확인 필요]** Data API 응답 metadata 의 실제 필드명(`subjectToThresholding` 으로 가정). |
 | `requested_at` | 요청 시각. 최근 날짜는 처리 지연으로 값이 바뀔 수 있어 재요청 스냅샷을 둔다. |
 
 GA4 사용자/세션을 HubSpot contact 와 개인 단위로 연결하지 않는다. GA4 KPI 는 항상 `aggregate_only` 경고를 단다.
@@ -256,3 +256,4 @@ DB CHECK 제약으로 강제한다 (`staging.attribution`).
 | 버전 | 날짜 | 내용 |
 |---|---|---|
 | 0.1 | 2026-11-21 | W1~W2 초안 (합성 데이터 기준) |
+| 0.2 | 2026-11-21 | GA4 thresholding 을 응답(일) 단위로 변경(fixture v2), 커넥터 경로 추가(`docs/connectors.md`), RLS |
