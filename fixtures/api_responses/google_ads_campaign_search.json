@@ -1,0 +1,30 @@
+{
+ "body": {
+  "fieldMask": "fake",
+  "results": [
+   {
+    "campaign": {
+     "id": "2102",
+     "name": "Retargeting US",
+     "resourceName": "customers/1110000002/campaigns/2102",
+     "status": "ENABLED"
+    },
+    "customer": {
+     "currencyCode": "USD",
+     "resourceName": "customers/1110000002",
+     "timeZone": "America/Los_Angeles"
+    },
+    "metrics": {
+     "clicks": "18",
+     "conversions": 1.32,
+     "costMicros": "69120000",
+     "impressions": "868"
+    },
+    "segments": {
+     "date": "2026-10-12"
+    }
+   }
+  ]
+ },
+ "status": 200
+}

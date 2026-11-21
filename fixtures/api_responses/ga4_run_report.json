@@ -1,0 +1,115 @@
+{
+ "body": {
+  "dimensionHeaders": [
+   {
+    "name": "date"
+   },
+   {
+    "name": "sessionSource"
+   },
+   {
+    "name": "sessionMedium"
+   },
+   {
+    "name": "sessionCampaignName"
+   }
+  ],
+  "kind": "analyticsData#runReport",
+  "metadata": {
+   "currencyCode": "AUD",
+   "timeZone": "Australia/Melbourne"
+  },
+  "metricHeaders": [
+   {
+    "name": "sessions",
+    "type": "TYPE_INTEGER"
+   },
+   {
+    "name": "keyEvents:generate_lead",
+    "type": "TYPE_INTEGER"
+   }
+  ],
+  "propertyQuota": {
+   "tokensPerDay": {
+    "consumed": 1,
+    "remaining": 199999
+   }
+  },
+  "rowCount": 9,
+  "rows": [
+   {
+    "dimensionValues": [
+     {
+      "value": "20261001"
+     },
+     {
+      "value": "(direct)"
+     },
+     {
+      "value": "(none)"
+     },
+     {
+      "value": "(direct)"
+     }
+    ],
+    "metricValues": [
+     {
+      "value": "307"
+     },
+     {
+      "value": "4"
+     }
+    ]
+   },
+   {
+    "dimensionValues": [
+     {
+      "value": "20261001"
+     },
+     {
+      "value": "google"
+     },
+     {
+      "value": "organic"
+     },
+     {
+      "value": "(organic)"
+     }
+    ],
+    "metricValues": [
+     {
+      "value": "53"
+     },
+     {
+      "value": "2"
+     }
+    ]
+   },
+   {
+    "dimensionValues": [
+     {
+      "value": "20261001"
+     },
+     {
+      "value": "google"
+     },
+     {
+      "value": "cpc"
+     },
+     {
+      "value": "Brand Search AU"
+     }
+    ],
+    "metricValues": [
+     {
+      "value": "268"
+     },
+     {
+      "value": "5"
+     }
+    ]
+   }
+  ]
+ },
+ "status": 200
+}

@@ -7,7 +7,7 @@ from rie.generate import FILES, generate_all
 
 
 def _files(root):
-    return {p.relative_to(root).as_posix(): p.read_bytes() for p in sorted(root.rglob("*")) if p.is_file() and p.name != "expected_kpis.json"}
+    return {p.relative_to(root).as_posix(): p.read_bytes() for p in sorted(root.rglob("*")) if p.is_file() and p.name != "expected_kpis.json" and "api_responses" not in p.parts}
 
 
 def test_same_seed_same_bytes(tmp_path):

@@ -1,0 +1,35 @@
+{
+ "body": {
+  "fieldMask": "fake",
+  "nextPageToken": "p:2",
+  "results": [
+   {
+    "campaign": {
+     "id": "2001",
+     "resourceName": "customers/1110000001/campaigns/2001"
+    },
+    "clickView": {
+     "gclid": "EAIaIQEF1ee8Cb3A060fb62ae976ab",
+     "resourceName": "customers/1110000001/clickViews/2026-08-10~EAIaIQEF1ee8Cb3A060fb62ae976ab"
+    },
+    "segments": {
+     "date": "2026-08-10"
+    }
+   },
+   {
+    "campaign": {
+     "id": "2002",
+     "resourceName": "customers/1110000001/campaigns/2002"
+    },
+    "clickView": {
+     "gclid": "EAIaIQEFEdA6Ae29a96d975B2cfD02",
+     "resourceName": "customers/1110000001/clickViews/2026-08-10~EAIaIQEFEdA6Ae29a96d975B2cfD02"
+    },
+    "segments": {
+     "date": "2026-08-10"
+    }
+   }
+  ]
+ },
+ "status": 200
+}
