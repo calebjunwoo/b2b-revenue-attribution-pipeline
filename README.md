@@ -1,4 +1,4 @@
-# Revenue Intelligence Engine — W1~W2 (합성 데이터)
+# Revenue Intelligence Engine — W1~W4 (합성 데이터, 가짜 API)
 
 B2B 광고비 → 리드 → CRM 수주 퍼널을 **근거·연결 신뢰도·누락률과 함께** 계산하는 데이터 계약과 파이프라인.
 기획서: `03_REVENUE_INTELLIGENCE_ENGINE.md` (9장 W1~W2, 12장 지시문).
@@ -21,6 +21,10 @@ B2B 광고비 → 리드 → CRM 수주 퍼널을 **근거·연결 신뢰도·�
 | `reports/kpi_results_tenant1.md` | KPI 결과 테이블 (SQL 값 vs 기대값) |
 | `docs/ERD.md` | ERD (mermaid) |
 | `docs/api_permission_checklist.md` | 다음 단계 API 권한 점검 목록 |
+| `rie/connectors/` | Google Ads / GA4 / HubSpot 읽기 전용 커넥터 (실제 HTTP 비활성, 가짜 API 로 테스트) — `docs/connectors.md` |
+| `fixtures/api_responses/` | 가짜 API 대표 응답 샘플 |
+| `migrations/0005_rls.sql` | Row-level security + 앱 역할 `rie_app` |
+| `.github/workflows/ci.yml` | GitHub Actions (PostgreSQL 18 서비스 + 마이그레이션 + pytest) |
 | `docs/test_log.txt` | 마지막 테스트 실행 로그 |
 
 ## 실행
@@ -43,8 +47,18 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m pytest -v
 ```
 
-`rie.cli all` 은 마이그레이션 → 적재(tenant1, tenant2) → 변환 → `reports/kpi_results_tenant1.md` 작성까지 한다.
-DB 주소는 `RIE_DATABASE_URL` (기본 `postgresql:///revenue_engine`, `.env.example` 참고).
+`rie.cli all` 은 마이그레이션(소유자 연결) → 적재(tenant1, tenant2) → 변환 → `reports/kpi_results_tenant1.md` 작성까지 한다.
+적재·변환·커넥터는 `RIE_DATABASE_URL`(기본 `postgresql://rie_app@/revenue_engine`), 마이그레이션은
+`RIE_ADMIN_DATABASE_URL`(기본 `postgresql:///revenue_engine`)을 쓴다 (`.env.example`).
+
+## 테넌트 격리 (RLS)
+
+- `tenant_id` 가 있는 모든 테이블(+`ops.tenants`)에 `ENABLE` + `FORCE ROW LEVEL SECURITY`, 정책 `tenant_isolation`:
+  `tenant_id = current_setting('rie.tenant_id', true)` (읽기 USING + 쓰기 WITH CHECK). 설정이 없으면 0행.
+- 앱 역할 `rie_app`: 슈퍼유저·BYPASSRLS·CREATEROLE 아님, 어떤 테이블도 소유하지 않음, 다른 역할의 멤버 아님 →
+  정책을 끄거나 우회할 수 없다. `rie.db.connect()` 는 우회 가능한 역할로 접속하면 실행을 거부한다.
+- 모든 쓰기는 트랜잭션 안에서 `set_config('rie.tenant_id', …, true)` 후 실행. 환율(`fx_rates`)만 tenant 공통.
+- 운영 환경에서는 `rie_app` 비밀번호를 secret manager 로 관리해야 한다 (로컬·CI 는 trust 인증).
 
 **주의:** `pytest` 는 시작할 때 `revenue_engine` DB 의 `ops/raw/staging/mart` 스키마를 지우고 다시 만든다
 (`tests/conftest.py`, DB 이름이 `revenue_engine`/`revenue_engine_test` 가 아니면 중단). 합성 데이터만 있다는 전제.
@@ -71,11 +85,14 @@ GA4 thresholding, 금액 NULL, renewals 파이프라인. tenant2 는 같은 cont
 3. **멱등성:** 재적재 시 0행 삽입, 재빌드 전후 staging/mart 체크섬 동일, 마이그레이션 재실행 no-op.
 4. **참조 무결성:** staging association FK, 고아·보관 참조는 보류 목록과 품질 체크로 노출.
 5. **격리:** 같은 소스 ID·캠페인 이름을 쓰는 tenant2 가 tenant1 재빌드에 영향받지 않음.
-6. **변이 확인(수동):** 사람 단위 타임존 변환을 UTC 로 바꾸면 KPI·golden 테스트 5개가 실패, deal 충돌 규칙을 끄면 2개가 실패하는 것을 확인.
+6. **커넥터 경로:** 가짜 API → 커넥터 → raw → mart 결과가 fixture 경로와 11개 테이블 체크섬까지 같고 KPI 기대값과 일치 (증분 2회, 429/503 재시도, 한도 초과 중단 후 재시작 포함).
+7. **RLS:** 앱 역할로 다른 tenant 행 읽기·쓰기·이동·삭제 불가, 정책 해제·역할 전환 불가.
+8. **변이 확인(수동):** 사람 단위 타임존 변환을 UTC 로 바꾸면 KPI·golden 테스트 5개가 실패, deal 충돌 규칙을 끄면 2개, HubSpot 보관 deal 단계를 빼면 커넥터 비교 8개가 실패하는 것을 확인.
 
 ## 한계 / 아직 안 한 것
 
 - 실제 API 응답 형식·속성명은 미확인 (`data_dictionary.md` 의 [확인 필요] 항목, `docs/api_permission_checklist.md`).
 - oracle 과 SQL 은 같은 사람이 같은 문서를 보고 두 번 구현한 것이다. 문서 자체의 오류는 golden case 와 사람 리뷰로만 잡힌다.
-- Row-level security 미적용 (현재는 모든 쿼리의 tenant 필터 + 격리 테스트). 운영 전 RLS·RBAC 필요.
-- dbt 대신 pytest + SQL. FastAPI 메트릭 API, 대시보드, 커넥터는 W3 이후.
+- 커넥터는 가짜 API 로만 검증했다. 실제 응답 형식·한도는 `docs/connectors.md` 의 [확인 필요] 표.
+- 사용자별 RBAC(누가 어떤 tenant 를 볼 수 있는지)는 아직 없다. 지금은 앱이 tenant 를 설정하는 구조.
+- dbt 대신 pytest + SQL. FastAPI 메트릭 API, 대시보드는 W6 이후.
