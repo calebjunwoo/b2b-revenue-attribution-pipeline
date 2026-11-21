@@ -1,0 +1,61 @@
+# Revenue Intelligence Engine — test log
+# date: 2026-11-21 23:16:51 AEDT
+# python: Python 3.15.2  psycopg: 3.3.9  pytest: pytest 9.2.0
+# postgres: 18.7 (Homebrew)  db: revenue_engine
+# command: .venv/bin/python -m pytest -v
+
+============================= test session starts ==============================
+platform darwin -- Python 3.15.2, pytest-9.2.0, pluggy-1.7.0 -- /Users/caleb.junwoo.park/AI.cowork/revenue-intelligence-engine/.venv/bin/python
+rootdir: /Users/caleb.junwoo.park/AI.cowork/revenue-intelligence-engine
+collecting ... collected 48 items
+
+tests/test_generator.py::test_same_seed_same_bytes PASSED                [  2%]
+tests/test_generator.py::test_committed_fixtures_match_seed_42 PASSED    [  4%]
+tests/test_generator.py::test_different_seed_differs PASSED              [  6%]
+tests/test_generator.py::test_contains_required_edge_cases PASSED        [  8%]
+tests/test_generator.py::test_no_real_looking_personal_data PASSED       [ 10%]
+tests/test_generator.py::test_manifest_hashes PASSED                     [ 12%]
+tests/test_kpis.py::test_twenty_kpis_per_period PASSED                   [ 14%]
+tests/test_kpis.py::test_kpis_match_expected[2026-08-tenant1] PASSED     [ 16%]
+tests/test_kpis.py::test_kpis_match_expected[2026-08-tenant2] PASSED     [ 18%]
+tests/test_kpis.py::test_kpis_match_expected[2026-09-tenant1] PASSED     [ 20%]
+tests/test_kpis.py::test_kpis_match_expected[2026-09-tenant2] PASSED     [ 22%]
+tests/test_kpis.py::test_kpis_match_expected[2026-10-tenant1] PASSED     [ 25%]
+tests/test_kpis.py::test_kpis_match_expected[2026-10-tenant2] PASSED     [ 27%]
+tests/test_kpis.py::test_kpis_match_expected[2026-11-tenant1] PASSED     [ 29%]
+tests/test_kpis.py::test_kpis_match_expected[2026-11-tenant2] PASSED     [ 31%]
+tests/test_kpis.py::test_every_metric_carries_metadata PASSED            [ 33%]
+tests/test_kpis.py::test_known_october_facts PASSED                      [ 35%]
+tests/test_kpis.py::test_null_is_not_zero PASSED                         [ 37%]
+tests/test_kpis.py::test_cohort_mart_reconciles_with_lead_kpi PASSED     [ 39%]
+tests/test_kpis.py::test_spend_reconciles_with_raw PASSED                [ 41%]
+tests/test_matching.py::test_sql_matches_independent_oracle[contact-contact_attribution-tenant1] PASSED [ 43%]
+tests/test_matching.py::test_sql_matches_independent_oracle[contact-contact_attribution-tenant2] PASSED [ 45%]
+tests/test_matching.py::test_sql_matches_independent_oracle[person-person_attribution-tenant1] PASSED [ 47%]
+tests/test_matching.py::test_sql_matches_independent_oracle[person-person_attribution-tenant2] PASSED [ 50%]
+tests/test_matching.py::test_sql_matches_independent_oracle[deal-deal_attribution-tenant1] PASSED [ 52%]
+tests/test_matching.py::test_sql_matches_independent_oracle[deal-deal_attribution-tenant2] PASSED [ 54%]
+tests/test_matching.py::test_golden_cases PASSED                         [ 56%]
+tests/test_matching.py::test_only_deterministic_methods PASSED           [ 58%]
+tests/test_matching.py::test_no_overclaimed_confidence PASSED            [ 60%]
+tests/test_matching.py::test_unknown_and_conflicted_are_all_in_unmatched_pool PASSED [ 62%]
+tests/test_referential_integrity.py::test_fk_constraints_exist PASSED    [ 64%]
+tests/test_referential_integrity.py::test_no_dangling_references PASSED  [ 66%]
+tests/test_referential_integrity.py::test_every_entity_has_exactly_one_attribution PASSED [ 68%]
+tests/test_referential_integrity.py::test_orphan_association_is_held_not_dropped_silently PASSED [ 70%]
+tests/test_referential_integrity.py::test_fk_rejects_orphan_insert PASSED [ 72%]
+tests/test_referential_integrity.py::test_no_raw_pii_or_click_ids_below_raw PASSED [ 75%]
+tests/test_safety.py::test_no_network_clients_in_package PASSED          [ 77%]
+tests/test_safety.py::test_connections_are_fixture_only PASSED           [ 79%]
+tests/test_safety.py::test_no_write_scopes PASSED                        [ 81%]
+tests/test_schema_and_idempotency.py::test_migrations_rerun_is_noop PASSED [ 83%]
+tests/test_schema_and_idempotency.py::test_reload_inserts_zero_rows PASSED [ 85%]
+tests/test_schema_and_idempotency.py::test_rebuild_is_deterministic PASSED [ 87%]
+tests/test_schema_and_idempotency.py::test_staging_one_row_per_source_id PASSED [ 89%]
+tests/test_schema_and_idempotency.py::test_raw_rejects_same_snapshot_twice PASSED [ 91%]
+tests/test_tenant_isolation.py::test_overlapping_source_ids_stay_separate PASSED [ 93%]
+tests/test_tenant_isolation.py::test_same_campaign_name_does_not_cross_tenants PASSED [ 95%]
+tests/test_tenant_isolation.py::test_rebuilding_one_tenant_leaves_other_untouched PASSED [ 97%]
+tests/test_tenant_isolation.py::test_kpis_are_tenant_scoped PASSED       [100%]
+
+============================= 48 passed in 11.68s ==============================

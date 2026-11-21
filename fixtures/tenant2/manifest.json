@@ -1,0 +1,35 @@
+{
+ "files": {
+  "ads_campaign_daily": {
+   "rows": 226,
+   "sha256": "9e7ba410964961e0a0e25c9adb1e720d0879ac8c32d19c67484610d808235875"
+  },
+  "ads_click_view": {
+   "rows": 28,
+   "sha256": "54a3f61c24f30be7454066849693975dcc6fd10ee4b9480c29d6f888dc9a7939"
+  },
+  "fx_rates": {
+   "rows": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "ga4_reports": {
+   "rows": 660,
+   "sha256": "1729f73f2a28bdd720a399cb2159bb0c516397dae27c19d038af5fbf8ff47190"
+  },
+  "hubspot_associations": {
+   "rows": 9,
+   "sha256": "c5b66b04dcd87a16eb94852badd15907defe763acdf6776f498291223c2a33e7"
+  },
+  "hubspot_contacts": {
+   "rows": 62,
+   "sha256": "4e4202b8060dcc0ec052fa3fc895eed1ed84cc400c7d447767b47be3c1895377"
+  },
+  "hubspot_deals": {
+   "rows": 10,
+   "sha256": "0b2fbb8fc34f5913ffb429cb7ece4f5c05b157fcdd0e0da35ccb3e2783890342"
+  }
+ },
+ "generator": "rie.generate v1",
+ "seed": 42,
+ "tenant_id": "tenant2"
+}

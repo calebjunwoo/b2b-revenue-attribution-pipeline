@@ -1,0 +1,402 @@
+{
+ "2026-08|ads_platform_conversions": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "490.20"
+ },
+ "2026-08|clicks": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "9609"
+ },
+ "2026-08|closed_won_revenue": {
+  "completeness": "1",
+  "join_coverage": null,
+  "value": "0"
+ },
+ "2026-08|cost_per_mql": {
+  "completeness": "0.9333",
+  "join_coverage": null,
+  "value": "4451.7750"
+ },
+ "2026-08|cost_per_sql": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "17807.1000"
+ },
+ "2026-08|cpl": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "1780.7100"
+ },
+ "2026-08|ga4_generate_lead_events": {
+  "completeness": "0.9677",
+  "join_coverage": null,
+  "value": "679"
+ },
+ "2026-08|ga4_sessions_paid_search": {
+  "completeness": "0.9194",
+  "join_coverage": null,
+  "value": "12030"
+ },
+ "2026-08|impressions": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "187220"
+ },
+ "2026-08|leads": {
+  "completeness": "1",
+  "join_coverage": null,
+  "value": "20"
+ },
+ "2026-08|mqls": {
+  "completeness": "0.9333",
+  "join_coverage": null,
+  "value": "8"
+ },
+ "2026-08|opportunities": {
+  "completeness": "1",
+  "join_coverage": null,
+  "value": "1"
+ },
+ "2026-08|paid_media_cac_proxy": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": null
+ },
+ "2026-08|paid_search_sourced_pipeline": {
+  "completeness": "1.0000",
+  "join_coverage": "1.0000",
+  "value": "69500.00"
+ },
+ "2026-08|pipeline_created": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "69500.00"
+ },
+ "2026-08|roas_attributed": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "0.0000"
+ },
+ "2026-08|spend": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "35614.20"
+ },
+ "2026-08|sqls": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "2"
+ },
+ "2026-08|win_rate": {
+  "completeness": "1",
+  "join_coverage": null,
+  "value": null
+ },
+ "2026-08|won_deals": {
+  "completeness": "1",
+  "join_coverage": null,
+  "value": "0"
+ },
+ "2026-09|ads_platform_conversions": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "539.46"
+ },
+ "2026-09|clicks": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "10638"
+ },
+ "2026-09|closed_won_revenue": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "12650.00"
+ },
+ "2026-09|cost_per_mql": {
+  "completeness": "0.9333",
+  "join_coverage": null,
+  "value": "6677.8150"
+ },
+ "2026-09|cost_per_sql": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "13355.6300"
+ },
+ "2026-09|cpl": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "4451.8767"
+ },
+ "2026-09|ga4_generate_lead_events": {
+  "completeness": "0.9722",
+  "join_coverage": null,
+  "value": "781"
+ },
+ "2026-09|ga4_sessions_paid_search": {
+  "completeness": "0.9667",
+  "join_coverage": null,
+  "value": "11963"
+ },
+ "2026-09|impressions": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "194532"
+ },
+ "2026-09|leads": {
+  "completeness": "1",
+  "join_coverage": null,
+  "value": "9"
+ },
+ "2026-09|mqls": {
+  "completeness": "0.9333",
+  "join_coverage": null,
+  "value": "6"
+ },
+ "2026-09|opportunities": {
+  "completeness": "1",
+  "join_coverage": null,
+  "value": "2"
+ },
+ "2026-09|paid_media_cac_proxy": {
+  "completeness": "1.0000",
+  "join_coverage": "0.0000",
+  "value": null
+ },
+ "2026-09|paid_search_sourced_pipeline": {
+  "completeness": "1.0000",
+  "join_coverage": "0.5000",
+  "value": "74072.23"
+ },
+ "2026-09|pipeline_created": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "86722.23"
+ },
+ "2026-09|roas_attributed": {
+  "completeness": "1.0000",
+  "join_coverage": "0.0000",
+  "value": "0.0000"
+ },
+ "2026-09|spend": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "40066.89"
+ },
+ "2026-09|sqls": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "3"
+ },
+ "2026-09|win_rate": {
+  "completeness": "1",
+  "join_coverage": null,
+  "value": "1.0000"
+ },
+ "2026-09|won_deals": {
+  "completeness": "1",
+  "join_coverage": null,
+  "value": "1"
+ },
+ "2026-10|ads_platform_conversions": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "568.90"
+ },
+ "2026-10|clicks": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "10498"
+ },
+ "2026-10|closed_won_revenue": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "69500.00"
+ },
+ "2026-10|cost_per_mql": {
+  "completeness": "0.9333",
+  "join_coverage": null,
+  "value": "3880.6670"
+ },
+ "2026-10|cost_per_sql": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "6467.7783"
+ },
+ "2026-10|cpl": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "2042.4563"
+ },
+ "2026-10|ga4_generate_lead_events": {
+  "completeness": "0.9839",
+  "join_coverage": null,
+  "value": "723"
+ },
+ "2026-10|ga4_sessions_paid_search": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "13004"
+ },
+ "2026-10|impressions": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "183579"
+ },
+ "2026-10|leads": {
+  "completeness": "1",
+  "join_coverage": null,
+  "value": "19"
+ },
+ "2026-10|mqls": {
+  "completeness": "0.9333",
+  "join_coverage": null,
+  "value": "10"
+ },
+ "2026-10|opportunities": {
+  "completeness": "1",
+  "join_coverage": null,
+  "value": "2"
+ },
+ "2026-10|paid_media_cac_proxy": {
+  "completeness": "1.0000",
+  "join_coverage": "1.0000",
+  "value": "38806.6700"
+ },
+ "2026-10|paid_search_sourced_pipeline": {
+  "completeness": "1.0000",
+  "join_coverage": "1.0000",
+  "value": "66928.11"
+ },
+ "2026-10|pipeline_created": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "66928.11"
+ },
+ "2026-10|roas_attributed": {
+  "completeness": "1.0000",
+  "join_coverage": "1.0000",
+  "value": "1.7909"
+ },
+ "2026-10|spend": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "38806.67"
+ },
+ "2026-10|sqls": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "6"
+ },
+ "2026-10|win_rate": {
+  "completeness": "1",
+  "join_coverage": null,
+  "value": "0.5000"
+ },
+ "2026-10|won_deals": {
+  "completeness": "1",
+  "join_coverage": null,
+  "value": "1"
+ },
+ "2026-11|ads_platform_conversions": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "306.01"
+ },
+ "2026-11|clicks": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "6117"
+ },
+ "2026-11|closed_won_revenue": {
+  "completeness": "1",
+  "join_coverage": null,
+  "value": "0"
+ },
+ "2026-11|cost_per_mql": {
+  "completeness": "0.9333",
+  "join_coverage": null,
+  "value": "5496.6900"
+ },
+ "2026-11|cost_per_sql": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "21986.7600"
+ },
+ "2026-11|cpl": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "2748.3450"
+ },
+ "2026-11|ga4_generate_lead_events": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "370"
+ },
+ "2026-11|ga4_sessions_paid_search": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "6021"
+ },
+ "2026-11|impressions": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "101017"
+ },
+ "2026-11|leads": {
+  "completeness": "1",
+  "join_coverage": null,
+  "value": "8"
+ },
+ "2026-11|mqls": {
+  "completeness": "0.9333",
+  "join_coverage": null,
+  "value": "4"
+ },
+ "2026-11|opportunities": {
+  "completeness": "1",
+  "join_coverage": null,
+  "value": "4"
+ },
+ "2026-11|paid_media_cac_proxy": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": null
+ },
+ "2026-11|paid_search_sourced_pipeline": {
+  "completeness": "1.0000",
+  "join_coverage": "0.7500",
+  "value": "175500.67"
+ },
+ "2026-11|pipeline_created": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "212100.67"
+ },
+ "2026-11|roas_attributed": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "0.0000"
+ },
+ "2026-11|spend": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "21986.76"
+ },
+ "2026-11|sqls": {
+  "completeness": "1.0000",
+  "join_coverage": null,
+  "value": "1"
+ },
+ "2026-11|win_rate": {
+  "completeness": "1",
+  "join_coverage": null,
+  "value": "0.0000"
+ },
+ "2026-11|won_deals": {
+  "completeness": "1",
+  "join_coverage": null,
+  "value": "0"
+ }
+}
