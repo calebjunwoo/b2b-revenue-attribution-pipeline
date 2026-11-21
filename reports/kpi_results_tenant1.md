@@ -12,7 +12,7 @@ SQL 값은 `mart.kpi_results`, 기대값은 `rie/oracle.py`(fixture 를 Python �
 | 3 | impressions | 530,468 | 530,468 | ✅ | count |  | ads_account_local_date | google_ads |  | 0.9935 |  | missing_account_days |
 | 4 | ads_platform_conversions | 1,412.13 | 1,412.13 | ✅ | count |  | ads_account_local_date | google_ads | google_ads_platform_reported | 0.9935 |  | platform_reported_not_crm_verified<br>aggregate_only<br>missing_account_days |
 | 5 | ga4_sessions_paid_search | 33,220 | 33,220 | ✅ | count |  | ga4_property_local_date | ga4 |  | 0.9355 |  | sessions_are_not_people<br>aggregate_only<br>ga4_thresholding_applied |
-| 6 | ga4_generate_lead_events | 1,111 | 1,111 | ✅ | count |  | ga4_property_local_date | ga4 |  | 0.9462 |  | ga4_event_is_not_crm_contact<br>aggregate_only<br>ga4_thresholding_applied |
+| 6 | ga4_generate_lead_events | 1,111 | 1,111 | ✅ | count |  | ga4_property_local_date | ga4 |  | 0.9355 |  | ga4_event_is_not_crm_contact<br>aggregate_only<br>ga4_thresholding_applied |
 | 7 | leads | 274 | 274 | ✅ | count |  | lead_created | hubspot |  | 1.0000 |  | deduplicated_by_exact_email_hash |
 | 8 | mqls | 108 | 108 | ✅ | count |  | mql_entered | hubspot |  | 0.9761 |  | assumption:mql=hs_lifecyclestage_marketingqualifiedlead_date<br>stage_entry_date_missing |
 | 9 | sqls | 35 | 35 | ✅ | count |  | sql_entered | hubspot |  | 1.0000 |  | assumption:sql=hs_lifecyclestage_salesqualifiedlead_date |
@@ -36,8 +36,8 @@ SQL 값은 `mart.kpi_results`, 기대값은 `rie/oracle.py`(fixture 를 Python �
 | 2 | clicks | 27,252 | 27,252 | ✅ | count |  | ads_account_local_date | google_ads |  | 1.0000 |  |  |
 | 3 | impressions | 496,845 | 496,845 | ✅ | count |  | ads_account_local_date | google_ads |  | 1.0000 |  |  |
 | 4 | ads_platform_conversions | 1,362.9 | 1,362.9 | ✅ | count |  | ads_account_local_date | google_ads | google_ads_platform_reported | 1.0000 |  | platform_reported_not_crm_verified<br>aggregate_only |
-| 5 | ga4_sessions_paid_search | 31,085 | 31,085 | ✅ | count |  | ga4_property_local_date | ga4 |  | 0.9733 |  | sessions_are_not_people<br>aggregate_only<br>ga4_thresholding_applied |
-| 6 | ga4_generate_lead_events | 1,013 | 1,013 | ✅ | count |  | ga4_property_local_date | ga4 |  | 0.9704 |  | ga4_event_is_not_crm_contact<br>aggregate_only<br>ga4_thresholding_applied |
+| 5 | ga4_sessions_paid_search | 31,085 | 31,085 | ✅ | count |  | ga4_property_local_date | ga4 |  | 0.9333 |  | sessions_are_not_people<br>aggregate_only<br>ga4_thresholding_applied |
+| 6 | ga4_generate_lead_events | 1,013 | 1,013 | ✅ | count |  | ga4_property_local_date | ga4 |  | 0.9333 |  | ga4_event_is_not_crm_contact<br>aggregate_only<br>ga4_thresholding_applied |
 | 7 | leads | 283 | 283 | ✅ | count |  | lead_created | hubspot |  | 1.0000 |  | deduplicated_by_exact_email_hash |
 | 8 | mqls | 130 | 130 | ✅ | count |  | mql_entered | hubspot |  | 0.9761 |  | assumption:mql=hs_lifecyclestage_marketingqualifiedlead_date<br>stage_entry_date_missing |
 | 9 | sqls | 63 | 63 | ✅ | count |  | sql_entered | hubspot |  | 1.0000 |  | assumption:sql=hs_lifecyclestage_salesqualifiedlead_date |
@@ -61,8 +61,8 @@ SQL 값은 `mart.kpi_results`, 기대값은 `rie/oracle.py`(fixture 를 Python �
 | 2 | clicks | 28,568 | 28,568 | ✅ | count |  | ads_account_local_date | google_ads |  | 0.9935 |  | missing_account_days |
 | 3 | impressions | 477,154 | 477,154 | ✅ | count |  | ads_account_local_date | google_ads |  | 0.9935 |  | missing_account_days |
 | 4 | ads_platform_conversions | 1,340.06 | 1,340.06 | ✅ | count |  | ads_account_local_date | google_ads | google_ads_platform_reported | 0.9935 |  | platform_reported_not_crm_verified<br>aggregate_only<br>missing_account_days |
-| 5 | ga4_sessions_paid_search | 31,542 | 31,542 | ✅ | count |  | ga4_property_local_date | ga4 |  | 0.9677 |  | sessions_are_not_people<br>aggregate_only<br>ga4_thresholding_applied |
-| 6 | ga4_generate_lead_events | 1,089 | 1,089 | ✅ | count |  | ga4_property_local_date | ga4 |  | 0.9713 |  | ga4_event_is_not_crm_contact<br>aggregate_only<br>ga4_thresholding_applied |
+| 5 | ga4_sessions_paid_search | 31,542 | 31,542 | ✅ | count |  | ga4_property_local_date | ga4 |  | 0.9355 |  | sessions_are_not_people<br>aggregate_only<br>ga4_thresholding_applied |
+| 6 | ga4_generate_lead_events | 1,089 | 1,089 | ✅ | count |  | ga4_property_local_date | ga4 |  | 0.9355 |  | ga4_event_is_not_crm_contact<br>aggregate_only<br>ga4_thresholding_applied |
 | 7 | leads | 268 | 268 | ✅ | count |  | lead_created | hubspot |  | 1.0000 |  | deduplicated_by_exact_email_hash |
 | 8 | mqls | 107 | 107 | ✅ | count |  | mql_entered | hubspot |  | 0.9761 |  | assumption:mql=hs_lifecyclestage_marketingqualifiedlead_date<br>stage_entry_date_missing |
 | 9 | sqls | 64 | 64 | ✅ | count |  | sql_entered | hubspot |  | 1.0000 |  | assumption:sql=hs_lifecyclestage_salesqualifiedlead_date |
@@ -86,8 +86,8 @@ SQL 값은 `mart.kpi_results`, 기대값은 `rie/oracle.py`(fixture 를 Python �
 | 2 | clicks | 12,106 | 12,106 | ✅ | count |  | ads_account_local_date | google_ads |  | 1.0000 |  |  |
 | 3 | impressions | 234,258 | 234,258 | ✅ | count |  | ads_account_local_date | google_ads |  | 1.0000 |  |  |
 | 4 | ads_platform_conversions | 589.17 | 589.17 | ✅ | count |  | ads_account_local_date | google_ads | google_ads_platform_reported | 1.0000 |  | platform_reported_not_crm_verified<br>aggregate_only |
-| 5 | ga4_sessions_paid_search | 15,473 | 15,473 | ✅ | count |  | ga4_property_local_date | ga4 |  | 0.9600 |  | sessions_are_not_people<br>aggregate_only<br>ga4_thresholding_applied |
-| 6 | ga4_generate_lead_events | 493 | 493 | ✅ | count |  | ga4_property_local_date | ga4 |  | 0.9630 |  | ga4_event_is_not_crm_contact<br>aggregate_only<br>ga4_thresholding_applied |
+| 5 | ga4_sessions_paid_search | 15,473 | 15,473 | ✅ | count |  | ga4_property_local_date | ga4 |  | 1.0000 |  | sessions_are_not_people<br>aggregate_only |
+| 6 | ga4_generate_lead_events | 493 | 493 | ✅ | count |  | ga4_property_local_date | ga4 |  | 1.0000 |  | ga4_event_is_not_crm_contact<br>aggregate_only |
 | 7 | leads | 131 | 131 | ✅ | count |  | lead_created | hubspot |  | 1.0000 |  | deduplicated_by_exact_email_hash |
 | 8 | mqls | 63 | 63 | ✅ | count |  | mql_entered | hubspot |  | 0.9761 |  | assumption:mql=hs_lifecyclestage_marketingqualifiedlead_date<br>stage_entry_date_missing |
 | 9 | sqls | 35 | 35 | ✅ | count |  | sql_entered | hubspot |  | 1.0000 |  | assumption:sql=hs_lifecyclestage_salesqualifiedlead_date |

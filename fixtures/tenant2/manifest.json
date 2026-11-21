@@ -14,7 +14,7 @@
   },
   "ga4_reports": {
    "rows": 660,
-   "sha256": "1729f73f2a28bdd720a399cb2159bb0c516397dae27c19d038af5fbf8ff47190"
+   "sha256": "f9b5bc764178825bfadad965c573d5c4906ad77eb238ad049397567b17a1d91a"
   },
   "hubspot_associations": {
    "rows": 9,
@@ -29,7 +29,7 @@
    "sha256": "0b2fbb8fc34f5913ffb429cb7ece4f5c05b157fcdd0e0da35ccb3e2783890342"
   }
  },
- "generator": "rie.generate v1",
+ "generator": "rie.generate v2",
  "seed": 42,
  "tenant_id": "tenant2"
 }

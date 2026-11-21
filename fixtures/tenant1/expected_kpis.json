@@ -30,7 +30,7 @@
   "value": "486.4804"
  },
  "2026-08|ga4_generate_lead_events": {
-  "completeness": "0.9462",
+  "completeness": "0.9355",
   "join_coverage": null,
   "value": "1111"
  },
@@ -130,12 +130,12 @@
   "value": "438.4944"
  },
  "2026-09|ga4_generate_lead_events": {
-  "completeness": "0.9704",
+  "completeness": "0.9333",
   "join_coverage": null,
   "value": "1013"
  },
  "2026-09|ga4_sessions_paid_search": {
-  "completeness": "0.9733",
+  "completeness": "0.9333",
   "join_coverage": null,
   "value": "31085"
  },
@@ -230,12 +230,12 @@
   "value": "490.4974"
  },
  "2026-10|ga4_generate_lead_events": {
-  "completeness": "0.9713",
+  "completeness": "0.9355",
   "join_coverage": null,
   "value": "1089"
  },
  "2026-10|ga4_sessions_paid_search": {
-  "completeness": "0.9677",
+  "completeness": "0.9355",
   "join_coverage": null,
   "value": "31542"
  },
@@ -330,12 +330,12 @@
   "value": "455.3426"
  },
  "2026-11|ga4_generate_lead_events": {
-  "completeness": "0.9630",
+  "completeness": "1.0000",
   "join_coverage": null,
   "value": "493"
  },
  "2026-11|ga4_sessions_paid_search": {
-  "completeness": "0.9600",
+  "completeness": "1.0000",
   "join_coverage": null,
   "value": "15473"
  },
