@@ -1,0 +1,67 @@
+{
+ "body": {
+  "results": [
+   {
+    "from": {
+     "id": "80001"
+    },
+    "to": [
+     {
+      "associationTypes": [
+       {
+        "category": "HUBSPOT_DEFINED",
+        "label": null,
+        "typeId": 3
+       }
+      ],
+      "toObjectId": 90001
+     },
+     {
+      "associationTypes": [
+       {
+        "category": "HUBSPOT_DEFINED",
+        "label": null,
+        "typeId": 3
+       }
+      ],
+      "toObjectId": 99999999
+     }
+    ]
+   },
+   {
+    "from": {
+     "id": "80002"
+    },
+    "to": [
+     {
+      "associationTypes": [
+       {
+        "category": "HUBSPOT_DEFINED",
+        "label": null,
+        "typeId": 3
+       }
+      ],
+      "toObjectId": 90001
+     },
+     {
+      "associationTypes": [
+       {
+        "category": "HUBSPOT_DEFINED",
+        "label": null,
+        "typeId": 3
+       },
+       {
+        "category": "USER_DEFINED",
+        "label": "Decision maker",
+        "typeId": 101
+       }
+      ],
+      "toObjectId": 90003
+     }
+    ]
+   }
+  ],
+  "status": "COMPLETE"
+ },
+ "status": 200
+}

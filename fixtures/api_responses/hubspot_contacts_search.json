@@ -1,0 +1,39 @@
+{
+ "body": {
+  "paging": {
+   "next": {
+    "after": "2"
+   }
+  },
+  "results": [
+   {
+    "archived": false,
+    "createdAt": "2026-08-01T00:02:08.000Z",
+    "id": "100415",
+    "properties": {
+     "createdate": "2026-08-01T00:02:08.000Z",
+     "email": "lead00395@example.com",
+     "hs_google_click_id": null,
+     "lastmodifieddate": "2026-08-01T01:02:08.000Z",
+     "utm_campaign": null
+    },
+    "updatedAt": "2026-08-01T01:02:08.000Z"
+   },
+   {
+    "archived": false,
+    "createdAt": "2026-08-01T08:34:15.000Z",
+    "id": "100552",
+    "properties": {
+     "createdate": "2026-08-01T08:34:15.000Z",
+     "email": "lead00522@example.org",
+     "hs_google_click_id": null,
+     "lastmodifieddate": "2026-08-01T09:34:15.000Z",
+     "utm_campaign": null
+    },
+    "updatedAt": "2026-08-01T09:34:15.000Z"
+   }
+  ],
+  "total": 1013
+ },
+ "status": 200
+}
