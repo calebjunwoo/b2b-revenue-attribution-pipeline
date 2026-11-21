@@ -5,6 +5,7 @@ from pathlib import Path
 from psycopg.types.json import Jsonb
 
 from rie.config import FIXTURES
+from rie.db import set_tenant
 from rie.tenants import DATA_END, DATA_START, TENANTS
 
 TABLES = {
@@ -26,6 +27,27 @@ JSON_COLS = {"dimension_json", "metric_json", "report_metadata", "props_json"}
 def read_jsonl(path: Path):
     with path.open(encoding="utf-8") as f:
         return [json.loads(line) for line in f if line.strip()]
+
+
+def insert_rows(conn, tenant: str, table: str, rows) -> int:
+    """raw 테이블에 멱등 삽입 (같은 스냅샷 PK 는 무시). 반환: 실제로 들어간 행 수."""
+    cols = TABLES[table][1]
+    sql = (f"INSERT INTO raw.{table} ({', '.join(cols)}) VALUES ({', '.join(['%s'] * len(cols))}) "
+           "ON CONFLICT DO NOTHING")
+    inserted = 0
+    with conn.cursor() as cur:
+        for r in rows:
+            if r["tenant_id"] != tenant:
+                raise ValueError(f"row for {r['tenant_id']} while loading {tenant}")
+            cur.execute(sql, [Jsonb(r[c]) if c in JSON_COLS else r[c] for c in cols])
+            inserted += cur.rowcount
+    return inserted
+
+
+def register_tenant(conn, tenant: str):
+    with conn.transaction():
+        set_tenant(conn, tenant)
+        ensure_tenant(conn, tenant)
 
 
 def ensure_tenant(conn, tenant: str):
@@ -52,6 +74,7 @@ def load_tenant(conn, tenant: str, root: Path = FIXTURES) -> dict:
     d = root / tenant
     result = {}
     with conn.transaction():
+        set_tenant(conn, tenant)  # RLS: 이 트랜잭션은 이 tenant 행만 보고 쓸 수 있다
         ensure_tenant(conn, tenant)
         for table, (source, cols) in TABLES.items():
             rows = read_jsonl(d / f"{table}.jsonl")
@@ -60,15 +83,7 @@ def load_tenant(conn, tenant: str, root: Path = FIXTURES) -> dict:
                 "VALUES (%s,%s,%s,%s,%s,'running',%s) RETURNING run_id",
                 (tenant, f"{source}:{table}", DATA_START, DATA_END, f"fixture:{d.name}/{table}.jsonl", len(rows)),
             ).fetchone()[0]
-            sql = (f"INSERT INTO raw.{table} ({', '.join(cols)}) VALUES ({', '.join(['%s'] * len(cols))}) "
-                   "ON CONFLICT DO NOTHING")
-            inserted = 0
-            with conn.cursor() as cur:
-                for r in rows:
-                    if r["tenant_id"] != tenant:
-                        raise ValueError(f"row for {r['tenant_id']} in {tenant} fixture")
-                    cur.execute(sql, [Jsonb(r[c]) if c in JSON_COLS else r[c] for c in cols])
-                    inserted += cur.rowcount
+            inserted = insert_rows(conn, tenant, table, rows)
             conn.execute(
                 "UPDATE ops.sync_runs SET status='succeeded', rows_inserted=%s, finished_at=now() WHERE run_id=%s",
                 (inserted, run_id),
@@ -76,14 +91,19 @@ def load_tenant(conn, tenant: str, root: Path = FIXTURES) -> dict:
             result[table] = inserted
         fx = d / "fx_rates.jsonl"
         if fx.exists():
-            n = 0
-            with conn.cursor() as cur:
-                for r in read_jsonl(fx):
-                    cur.execute(
-                        "INSERT INTO raw.fx_rates (rate_date, from_ccy, to_ccy, rate, provider) VALUES (%s,%s,%s,%s,%s) "
-                        "ON CONFLICT DO NOTHING",
-                        (r["rate_date"], r["from_ccy"], r["to_ccy"], r["rate"], r["provider"]),
-                    )
-                    n += cur.rowcount
-            result["fx_rates"] = n
+            result["fx_rates"] = load_fx(conn, fx)
     return result
+
+
+def load_fx(conn, path: Path) -> int:
+    """FX 는 tenant 공통 참조 데이터 (RLS 대상 아님)."""
+    n = 0
+    with conn.cursor() as cur:
+        for r in read_jsonl(path):
+            cur.execute(
+                "INSERT INTO raw.fx_rates (rate_date, from_ccy, to_ccy, rate, provider) VALUES (%s,%s,%s,%s,%s) "
+                "ON CONFLICT DO NOTHING",
+                (r["rate_date"], r["from_ccy"], r["to_ccy"], r["rate"], r["provider"]),
+            )
+            n += cur.rowcount
+    return n
