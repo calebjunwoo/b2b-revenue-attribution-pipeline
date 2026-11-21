@@ -30,9 +30,9 @@ def test_same_campaign_name_does_not_cross_tenants(conn):
     assert t2 and not (t2 & t1)
 
 
-def test_rebuilding_one_tenant_leaves_other_untouched(conn):
+def test_rebuilding_one_tenant_leaves_other_untouched(conn, app):
     before = {t: table_checksum(conn, t, "tenant2") for t in TABLES}
-    build_tenant(conn, "tenant1", run_id="pytest-isolation")
+    build_tenant(app, "tenant1", run_id="pytest-isolation")
     after = {t: table_checksum(conn, t, "tenant2") for t in TABLES}
     assert before == after
 

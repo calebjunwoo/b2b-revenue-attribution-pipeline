@@ -3,7 +3,7 @@ python -m rie.cli report     # reports/kpi_results_tenant1.md 다시 쓰기"""
 import sys
 
 from rie.config import ROOT
-from rie.db import connect
+from rie.db import connect, connect_admin
 from rie.load import load_tenant
 from rie.migrate import apply_migrations
 from rie.report import write_report
@@ -14,9 +14,10 @@ TENANT_LIST = ["tenant1", "tenant2"]
 
 def main(argv=None):
     cmd = (argv or sys.argv[1:] or ["all"])[0]
-    with connect() as conn:
-        if cmd in ("all", "migrate"):
-            print("migrations applied:", apply_migrations(conn) or "none (up to date)")
+    if cmd in ("all", "migrate"):
+        with connect_admin() as admin:  # 스키마 변경만 소유자 연결로
+            print("migrations applied:", apply_migrations(admin) or "none (up to date)")
+    with connect() as conn:  # 나머지는 rie_app (RLS 적용)
         if cmd in ("all", "load"):
             for t in TENANT_LIST:
                 print(t, "rows inserted:", load_tenant(conn, t))

@@ -3,6 +3,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from rie.config import FIXTURES
+from rie.db import set_tenant
 from rie.oracle import compute_expected
 
 
@@ -15,6 +16,7 @@ def fmt(v):
 
 def write_report(conn, tenant: str, path: Path) -> Path:
     exp = compute_expected(FIXTURES / tenant)["kpis"]
+    set_tenant(conn, tenant)
     rows = conn.execute(
         "SELECT period_label, kpi_order, kpi_name, value, unit, currency, date_basis, source_systems, model, "
         "completeness, join_coverage, warnings FROM mart.kpi_results WHERE tenant_id = %s ORDER BY period_label, kpi_order",

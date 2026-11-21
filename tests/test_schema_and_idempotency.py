@@ -14,13 +14,13 @@ DERIVED = ["staging.contacts", "staging.persons", "staging.deals", "staging.cont
 def test_migrations_rerun_is_noop(conn):
     assert apply_migrations(conn) == []
     versions = [r[0] for r in conn.execute("SELECT version FROM ops.schema_migrations ORDER BY 1")]
-    assert versions == ["0001_ops", "0002_raw", "0003_staging", "0004_mart"]
+    assert versions == ["0001_ops", "0002_raw", "0003_staging", "0004_mart", "0005_rls"]
 
 
-def test_reload_inserts_zero_rows(conn):
+def test_reload_inserts_zero_rows(conn, app):
     before = {t: conn.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in RAW}
     for tenant in ("tenant1", "tenant2"):
-        res = load_tenant(conn, tenant)
+        res = load_tenant(app, tenant)
         assert all(v == 0 for v in res.values()), (tenant, res)
     after = {t: conn.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in RAW}
     assert before == after
@@ -28,10 +28,10 @@ def test_reload_inserts_zero_rows(conn):
     assert runs >= 12  # 2 tenants × 6 sources 재실행 기록
 
 
-def test_rebuild_is_deterministic(conn):
+def test_rebuild_is_deterministic(conn, app):
     before = {t: table_checksum(conn, t, "tenant1") for t in DERIVED}
-    build_tenant(conn, "tenant1", run_id="pytest-rebuild")
-    build_tenant(conn, "tenant1", run_id="pytest-rebuild")
+    build_tenant(app, "tenant1", run_id="pytest-rebuild")
+    build_tenant(app, "tenant1", run_id="pytest-rebuild")
     after = {t: table_checksum(conn, t, "tenant1") for t in DERIVED}
     assert before == after
     assert all(n > 0 for _, n in after.values())

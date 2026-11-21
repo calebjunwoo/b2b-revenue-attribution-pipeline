@@ -2,12 +2,12 @@
 import hashlib
 
 from rie.config import MIGRATIONS
-from rie.db import connect
+from rie.db import connect_admin
 
 
 def apply_migrations(conn=None) -> list[str]:
     own = conn is None
-    conn = conn or connect()
+    conn = conn or connect_admin()
     applied = []
     with conn.transaction():
         conn.execute("CREATE SCHEMA IF NOT EXISTS ops")

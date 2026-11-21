@@ -3,7 +3,8 @@ import json
 import psycopg
 import pytest
 
-from rie.config import FIXTURES, database_url
+from rie.config import FIXTURES, admin_database_url
+from rie.db import connect
 from rie.load import load_tenant
 from rie.migrate import apply_migrations
 from rie.oracle import compute_expected
@@ -13,21 +14,43 @@ ALLOWED_DBS = {"revenue_engine", "revenue_engine_test"}
 TENANTS = ["tenant1", "tenant2"]
 
 
-@pytest.fixture(scope="session")
-def conn():
-    c = psycopg.connect(database_url(), autocommit=True)
-    db = c.execute("SELECT current_database()").fetchone()[0]
+def reset_schemas(admin):
+    db = admin.execute("SELECT current_database()").fetchone()[0]
     if db not in ALLOWED_DBS:
         pytest.exit(f"refusing to reset schemas in database {db!r}", returncode=2)
     # 이 프로젝트 전용 DB 의 프로젝트 스키마만 초기화 (합성 데이터만 존재)
-    with c.transaction():
-        c.execute("DROP SCHEMA IF EXISTS mart, staging, raw, ops CASCADE")
-    apply_migrations(c)
+    with admin.transaction():
+        admin.execute("DROP SCHEMA IF EXISTS mart, staging, raw, ops CASCADE")
+    apply_migrations(admin)
+
+
+def load_and_build_from_fixtures(app):
     for t in TENANTS:
-        load_tenant(c, t)
-        build_tenant(c, t, run_id="pytest")
+        load_tenant(app, t)
+        build_tenant(app, t, run_id="pytest")
+
+
+@pytest.fixture(scope="session")
+def conn():
+    """관리자(소유자) 연결: 초기화·마이그레이션·여러 tenant 를 가로지르는 검사 전용."""
+    c = psycopg.connect(admin_database_url(), autocommit=True)
+    reset_schemas(c)
     yield c
     c.close()
+
+
+@pytest.fixture(scope="session")
+def app(conn):
+    """앱 연결(rie_app, RLS 적용). 적재·변환은 모두 이 연결로 한다."""
+    a = connect(autocommit=True)
+    load_and_build_from_fixtures(a)
+    yield a
+    a.close()
+
+
+@pytest.fixture(autouse=True)
+def _pipeline_ready(app):
+    yield
 
 
 @pytest.fixture(scope="session")
