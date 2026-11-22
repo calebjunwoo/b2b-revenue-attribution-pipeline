@@ -40,6 +40,11 @@ def _error_code(e):
     if isinstance(e, RetryExhausted):
         return "rate_limited" if e.status == 429 else f"http_{e.status}_retries_exhausted"
     if isinstance(e, HttpError):
+        msg = str(e)
+        if "CLOUD_PROJECT_NOT_APPROVED_FOR_PRODUCTION" in msg:
+            return "google_ads_project_not_approved"
+        if "USER_PERMISSION_DENIED" in msg:
+            return "google_ads_permission_denied"
         return f"http_{e.status}"
     if isinstance(e, TransportDisabled):
         return "transport_disabled"
@@ -48,7 +53,8 @@ def _error_code(e):
     return type(e).__name__
 
 
-def run_sync(conn, tenant, adapter, window_start=None, window_end=None) -> SyncResult:
+def run_sync(conn, tenant, adapter, window_start=None, window_end=None, max_units=None) -> SyncResult:
+    """max_units: 이 실행에서 커밋할 최대 페이지 수 (smoke test 용). 넘으면 커서를 완료 처리하지 않고 멈춤 → 다음 실행이 이어 감."""
     prev = last_cursor(conn, tenant, adapter.source)
     with conn.transaction():
         set_tenant(conn, tenant)
@@ -71,8 +77,13 @@ def run_sync(conn, tenant, adapter, window_start=None, window_end=None) -> SyncR
                     "UPDATE ops.sync_runs SET cursor=%s, pages=%s, rows_read=%s, rows_inserted=%s, http_retries=%s, http_429=%s "
                     "WHERE run_id=%s",
                     (json.dumps(cursor), pages, read, inserted, adapter.stats.retries, adapter.stats.http_429, run_id))
-        cursor = adapter.finalize(cursor or {})
-        status, code = "succeeded", None
+            if max_units is not None and pages >= max_units:
+                break
+        else:
+            cursor = adapter.finalize(cursor or {})
+            status, code = "succeeded", None
+        if max_units is not None and pages >= max_units and not (cursor or {}).get("complete"):
+            status, code = "succeeded", "paused_max_pages"
     except (HttpError, TransportDisabled, SearchLimitExceeded) as e:
         status, code = "failed", _error_code(e)
     with conn.transaction():

@@ -60,12 +60,17 @@ def ensure_tenant(conn, tenant: str):
     )
     conns = [("google_ads", a["id"], "https://www.googleapis.com/auth/adwords (read-only reporting use)") for a in cfg["ads_accounts"]]
     conns += [("ga4", cfg["ga4_property_id"], "https://www.googleapis.com/auth/analytics.readonly"),
-              ("hubspot", str(cfg["portal_id"]), "crm.objects.contacts.read crm.objects.deals.read")]
+              ("hubspot", str(cfg["portal_id"]), "crm.objects.contacts.read crm.objects.deals.read crm.schemas.contacts.read crm.schemas.deals.read")]
+    live = not cfg.get("synthetic", True)
+    refs = {"google_ads": "google_refresh_token", "ga4": "google_refresh_token", "hubspot": "hubspot_access_token"}
     for provider, ext, scope in conns:
+        # 실계정 tenant: secret 은 Keychain 참조 이름만 (값 아님), 상태 active. 합성 tenant: fixture_only
+        ref = f"keychain://rie-revenue-engine/{tenant}/{refs[provider]}" if live else None
         conn.execute(
             "INSERT INTO ops.connections (tenant_id, provider, external_account_id, secret_ref, scope, status) "
-            "VALUES (%s,%s,%s,NULL,%s,'fixture_only') ON CONFLICT DO NOTHING",
-            (tenant, provider, ext, scope),
+            "VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT (tenant_id, provider, external_account_id) "
+            "DO UPDATE SET secret_ref = EXCLUDED.secret_ref, scope = EXCLUDED.scope, status = EXCLUDED.status",
+            (tenant, provider, ext, ref, scope, "active" if live else "fixture_only"),
         )
 
 

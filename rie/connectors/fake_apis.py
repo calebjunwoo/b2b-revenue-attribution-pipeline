@@ -80,8 +80,9 @@ class FakeGoogleAds:
     시험하려고 작게 둔다.
     """
 
-    def __init__(self, tenant, as_of=DEFAULT_AS_OF, page_size=40, root=FIXTURES):
+    def __init__(self, tenant, as_of=DEFAULT_AS_OF, page_size=40, root=FIXTURES, test_access_only=False):
         d = root / tenant
+        self.test_access_only = test_access_only
         self.as_of = as_of
         self.page_size = page_size
         self.accounts = {a["id"]: a for a in TENANTS[tenant]["ads_accounts"]}
@@ -93,12 +94,20 @@ class FakeGoogleAds:
         m = re.fullmatch(rf"{GOOGLE_ADS_HOST}/v\d+/customers/(\d+)/googleAds:search", req.url)
         if req.method != "POST" or not m:
             return _err(404, "not found", self.as_of)
-        if not _auth_ok(req, "developer-token"):
+        if not _auth_ok(req):
             return _err(401, "UNAUTHENTICATED", self.as_of)
         cid = m.group(1)
+        if self.test_access_only:  # Test 접근 수준 Cloud 프로젝트로 운영 계정 호출 (v25+)
+            return _err(403, "CLOUD_PROJECT_NOT_APPROVED_FOR_PRODUCTION", self.as_of)
         if cid not in self.accounts:
             return _err(403, "USER_PERMISSION_DENIED", self.as_of)
         q = " ".join(req.body["query"].split())
+        rm = re.search(r"FROM customer WHERE segments\.date BETWEEN '(\d{4}-\d{2}-\d{2})' AND '(\d{4}-\d{2}-\d{2})'", q)
+        if rm:  # 계정 단위 합계 (smoke test 대조용)
+            rows = [r for r in self.campaign_rows if r["ads_account_id"] == cid and rm.group(1) <= r["date_local"] <= rm.group(2)]
+            res = [{"customer": {"id": cid}, "metrics": {"costMicros": str(sum(r["cost_micros"] for r in rows)),
+                    "clicks": str(sum(r["clicks"] for r in rows)), "impressions": str(sum(r["impressions"] for r in rows))}}]
+            return _json(200, {"results": res}, self.as_of)
         dm = re.search(r"segments\.date = '(\d{4}-\d{2}-\d{2})'", q)
         if not dm:
             return _err(400, "single-day segments.date filter required by this fake", self.as_of)
@@ -121,6 +130,9 @@ class FakeGoogleAds:
             } for r in self.clicks if r["ads_account_id"] == cid and r["click_date_local"] == day]
         else:
             return _err(400, "unsupported resource in fake", self.as_of)
+        return self._page(req, results, cid, day)
+
+    def _page(self, req, results, cid, day):
         start = int((req.body.get("pageToken") or "p:0").split(":")[1])
         page = results[start:start + self.page_size]
         body = {"results": page, "fieldMask": "fake"}
@@ -154,17 +166,18 @@ class FakeGA4:
             return _err(403, "PERMISSION_DENIED", self.as_of)
         b = req.body
         (dr,) = b["dateRanges"]
-        if dr["startDate"] != dr["endDate"]:
-            return _err(400, "this fake serves one day per request", self.as_of)
-        day = dr["startDate"]
-        dims = [x["name"] for x in b["dimensions"]]
+        dims = [x["name"] for x in b.get("dimensions", [])]
         mets = [x["name"] for x in b["metrics"]]
-        day_rows = [r for r in self.rows if r["date_local"] == day]
-        out = []
-        for r in day_rows:
-            dvals = {"date": day.replace("-", ""), **r["dimension_json"]}
-            out.append({"dimensionValues": [{"value": str(dvals[n])} for n in dims],
-                        "metricValues": [{"value": str(r["metric_json"].get(n, 0))} for n in mets]})
+        day_rows = [r for r in self.rows if dr["startDate"] <= r["date_local"] <= dr["endDate"]]
+        agg = {}
+        for r in day_rows:  # 요청한 차원으로 합산 (실제 API 와 같은 방식)
+            dvals = {"date": r["date_local"].replace("-", ""), **r["dimension_json"]}
+            key = tuple(str(dvals[n]) for n in dims)
+            acc = agg.setdefault(key, [0] * len(mets))
+            for i, n in enumerate(mets):
+                acc[i] += int(r["metric_json"].get(n, 0))
+        out = [{"dimensionValues": [{"value": v} for v in k], "metricValues": [{"value": str(m)} for m in ms]}
+               for k, ms in sorted(agg.items())]
         off, lim = int(b.get("offset", 0)), int(b.get("limit", 10000))
         meta = {"currencyCode": day_rows[0]["report_metadata"]["currency_code"] if day_rows else "AUD",
                 "timeZone": day_rows[0]["report_metadata"]["time_zone"] if day_rows else "Australia/Melbourne"}
@@ -319,13 +332,13 @@ def always_after(n: int, status=429):
 def record_samples(out: Path = FIXTURES / "api_responses"):
     """대표 응답 1개씩 기록 (문서·계약 테스트용). 결정적."""
     out.mkdir(parents=True, exist_ok=True)
-    h = (("Authorization", "Bearer fake-token"), ("developer-token", "fake-dev-token"))
+    h = (("Authorization", "Bearer fake-token"),)
     samples = {
         "google_ads_campaign_search": FakeGoogleAds("tenant1", page_size=3).handle(Request(
-            "POST", f"{GOOGLE_ADS_HOST}/v22/customers/1110000002/googleAds:search",
+            "POST", f"{GOOGLE_ADS_HOST}/v26/customers/1110000002/googleAds:search",
             body={"query": "SELECT campaign.id FROM campaign WHERE segments.date = '2026-10-12'"}, headers=h)),
         "google_ads_click_view_search": FakeGoogleAds("tenant1", page_size=2).handle(Request(
-            "POST", f"{GOOGLE_ADS_HOST}/v22/customers/1110000001/googleAds:search",
+            "POST", f"{GOOGLE_ADS_HOST}/v26/customers/1110000001/googleAds:search",
             body={"query": "SELECT click_view.gclid FROM click_view WHERE segments.date = '2026-08-10'"}, headers=h)),
         "ga4_run_report": FakeGA4("tenant1", page_size=3).handle(Request(
             "POST", f"{GA4_HOST}/v1beta/properties/300000001:runReport", headers=h,

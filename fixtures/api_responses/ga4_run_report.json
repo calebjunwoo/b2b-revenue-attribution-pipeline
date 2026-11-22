@@ -70,18 +70,18 @@
       "value": "google"
      },
      {
-      "value": "organic"
+      "value": "cpc"
      },
      {
-      "value": "(organic)"
+      "value": "Brand Search AU"
      }
     ],
     "metricValues": [
      {
-      "value": "53"
+      "value": "268"
      },
      {
-      "value": "2"
+      "value": "5"
      }
     ]
    },
@@ -97,15 +97,15 @@
       "value": "cpc"
      },
      {
-      "value": "Brand Search AU"
+      "value": "Competitor Search AU"
      }
     ],
     "metricValues": [
      {
-      "value": "268"
+      "value": "179"
      },
      {
-      "value": "5"
+      "value": "7"
      }
     ]
    }

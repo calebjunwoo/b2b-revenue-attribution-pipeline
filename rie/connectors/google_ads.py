@@ -15,7 +15,7 @@ from datetime import date, timedelta
 from rie.connectors.base import Credentials, Request, RetryPolicy, RetryStats, Unit
 
 HOST = "https://googleads.googleapis.com"
-API_VERSION = "v22"  # [확인 필요] 실행 시점의 지원 버전
+API_VERSION = "v26"  # 2026-11-23 확인: v26.2 가 최신 (release notes). 연결 직전에 다시 확인
 
 CAMPAIGN_QUERY = ("SELECT customer.currency_code, customer.time_zone, campaign.id, campaign.name, campaign.status, "
                   "segments.date, metrics.cost_micros, metrics.clicks, metrics.impressions, metrics.conversions "
@@ -36,7 +36,7 @@ class GoogleAdsAdapter:
         self.stats = RetryStats()
 
     def _headers(self):
-        h = [("Authorization", f"Bearer {self.creds.token}"), ("developer-token", f"{self.creds.token}-dev")]
+        h = [("Authorization", f"Bearer {self.creds.token}")]  # developer token 없음 (2026-09-09 종료)
         if self.login_customer_id:
             h.append(("login-customer-id", self.login_customer_id))
         return tuple(h)

@@ -16,7 +16,7 @@
 
 ## 1. Google Ads API
 
-- [ ] Developer token 승인 단계(test / basic / standard)와 일일 operation 한도
+- [ ] Cloud 프로젝트 접근 수준이 Explorer 이상인지 (developer token 은 2026-09-09 종료, Test 수준은 운영 계정 불가) — docs/connect-real-accounts.md 3-1
 - [ ] OAuth 스코프 `https://www.googleapis.com/auth/adwords` — 읽기 전용 스코프가 따로 없다고 알려져 있음 → **계정 사용자 권한을 "읽기 전용(Read only)"으로 부여**해서 쓰기를 막는지 확인
 - [ ] MCC(관리자 계정) 경유 시 `login-customer-id` 와 접근 가능한 하위 계정 목록
 - [ ] 계정별 `customer.currency_code`, `customer.time_zone` 조회 → `raw.ads_campaign_daily.account_currency/timezone` 과 일치
@@ -39,7 +39,7 @@
 
 ## 3. HubSpot CRM API
 
-- [ ] 앱 유형(private app / public app)과 토큰 보관 방식
+- [ ] HubSpot service key(legacy private app 신규 생성 불가)와 Keychain 보관 — docs/connect-real-accounts.md 4
 - [ ] 스코프: `crm.objects.contacts.read`, `crm.objects.deals.read`, `crm.schemas.contacts.read`, `crm.schemas.deals.read` (속성 정의 조회) — **write 스코프 미요청**
 - [ ] contact 속성 실제 이름: `email`, `createdate`, `lifecyclestage`, MQL/SQL 진입일 속성(`hs_lifecyclestage_*_date` 또는 `hs_v2_date_entered_*`), UTM 캡처 속성, gclid 속성(`hs_google_click_id` 여부), gbraid/wbraid
 - [ ] deal 속성: `amount`, `deal_currency_code`, `pipeline`, `dealstage`, `createdate`, `closedate`, 다중 통화 사용 여부와 환율 속성
