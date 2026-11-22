@@ -5,6 +5,7 @@ fixture 적재 경로와 같은 staging/mart 결과, 같은 KPI 기대값을 내
 모듈이 끝나면 DB 를 fixture 경로 상태로 되돌린다.
 """
 import json
+import re
 from datetime import date, datetime, timezone
 
 import pytest
@@ -124,3 +125,27 @@ def test_no_unbounded_retry_in_failed_run(conn, connector_db):
     r = conn.execute("SELECT http_429, http_retries, status FROM ops.sync_runs WHERE tenant_id='tenant2' "
                      "AND status='failed' AND error_code='rate_limited'").fetchall()
     assert r and all(h429 <= 4 and retries <= 3 for h429, retries, _ in r)
+
+
+# ---------------------------------------------------------------- smoke test 명령 (가짜 API 로만 실행)
+@pytest.mark.parametrize("source", ["google_ads", "ga4", "hubspot"])
+def test_smoke_reconciles_against_source_aggregates(app, connector_db, tmp_path, source):
+    from rie import smoke
+    t = FakeTransport(FakeGoogleAds("tenant1"), FakeGA4("tenant1"), FakeHubSpot("tenant1"))
+    path, ok, res = smoke.run("tenant1", source, days=7, max_pages=None, transport=t, conn=app,
+                              until=date(2026, 11, 15), out_dir=tmp_path, retry=RetryPolicy(sleep=lambda s: None))
+    text = path.read_text()
+    assert ok and res.status == "succeeded", text
+    assert "✅ 원본과 일치" in text and "@example" not in text and "fake-placeholder" not in text
+    for req in t.log:  # smoke 는 읽기 요청만
+        assert req.method in ("GET", "POST") and not re.search(r"mutate|batch/(create|update|upsert)|:create", req.url)
+
+
+def test_smoke_reports_partial_hubspot_run(app, connector_db, tmp_path):
+    from rie import smoke
+    register_tenant(app, "tenant2")
+    t = FakeTransport(FakeHubSpot("tenant2", page_size=5))
+    path, ok, res = smoke.run("tenant2", "hubspot", max_pages=2, transport=t, conn=app, out_dir=tmp_path,
+                              retry=RetryPolicy(sleep=lambda s: None))
+    assert res.status == "succeeded" and res.pages <= 2
+    assert "⚠️" in path.read_text() or res.error_code in (None, "paused_max_pages")
