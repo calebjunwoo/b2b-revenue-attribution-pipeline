@@ -1,4 +1,4 @@
-# Revenue Intelligence Engine — W1~W4 (합성 데이터, 가짜 API)
+# Revenue Intelligence Engine — W1~W7 (합성 데이터, 가짜 API) + 실계정 연결 준비
 
 B2B 광고비 → 리드 → CRM 수주 퍼널을 **근거·연결 신뢰도·누락률과 함께** 계산하는 데이터 계약과 파이프라인.
 기획서: `03_REVENUE_INTELLIGENCE_ENGINE.md` (9장 W1~W2, 12장 지시문).
@@ -25,6 +25,9 @@ B2B 광고비 → 리드 → CRM 수주 퍼널을 **근거·연결 신뢰도·�
 | `fixtures/api_responses/` | 가짜 API 대표 응답 샘플 |
 | `migrations/0005_rls.sql` | Row-level security + 앱 역할 `rie_app` |
 | `.github/workflows/ci.yml` | GitHub Actions (PostgreSQL 18 서비스 + 마이그레이션 + pytest) |
+| `rie/api/` | FastAPI 메트릭 API (기획서 7장 + drilldown·raw-records·export, 공통 metadata, 역할·감사 로그·로그 마스킹) |
+| `dashboard/` | Next.js + TypeScript 대시보드: Overview, Funnel, Match Coverage, Pipeline Quality, Data Health, KPI drilldown → 원본 레코드 |
+| `rie/connectors/live_http.py`, `rie/auth/`, `rie/smoke.py` | 실계정용 live transport(기본 비활성), Keychain 인증 스크립트, smoke test — `docs/connect-real-accounts.md` |
 | `docs/test_log.txt` | 마지막 테스트 실행 로그 |
 
 ## 실행
@@ -96,3 +99,15 @@ GA4 thresholding, 금액 NULL, renewals 파이프라인. tenant2 는 같은 cont
 - 커넥터는 가짜 API 로만 검증했다. 실제 응답 형식·한도는 `docs/connectors.md` 의 [확인 필요] 표.
 - 사용자별 RBAC(누가 어떤 tenant 를 볼 수 있는지)는 아직 없다. 지금은 앱이 tenant 를 설정하는 구조.
 - dbt 대신 pytest + SQL. FastAPI 메트릭 API, 대시보드는 W6 이후.
+
+## API·대시보드 실행 (합성 데이터)
+
+```bash
+RIE_ENV=dev .venv/bin/uvicorn rie.api.app:app --port 8800
+```
+
+```bash
+npm --prefix dashboard install && npm --prefix dashboard run dev
+```
+
+http://127.0.0.1:3800 — 대시보드 서버가 dev 토큰으로 API 를 부르며, 토큰은 브라우저로 가지 않는다.

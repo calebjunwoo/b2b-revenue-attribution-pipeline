@@ -27,6 +27,7 @@ jobs:
     env:
       RIE_ADMIN_DATABASE_URL: postgresql://postgres@localhost:5432/revenue_engine
       RIE_DATABASE_URL: postgresql://rie_app@localhost:5432/revenue_engine
+      RIE_ENV: dev
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -40,6 +41,8 @@ jobs:
       - name: App role cannot bypass RLS
         run: |
           psql "$RIE_ADMIN_DATABASE_URL" -Atc "SELECT rolname, rolsuper, rolbypassrls FROM pg_roles WHERE rolname='rie_app'" | tee /dev/stderr | grep -qx 'rie_app|f|f'
+      - name: Live HTTP stays disabled
+        run: test -z "${RIE_ENABLE_LIVE_HTTP:-}"
       - name: Fixtures are reproducible
         run: |
           python -m rie.generate --seed 42
@@ -47,5 +50,28 @@ jobs:
           python -m rie.oracle fixtures/tenant2
           python -m rie.connectors.fake_apis --record
           git diff --exit-code -- fixtures
-      - name: Tests
+      - name: Tests (SQL, API, security, connectors)
         run: python -m pytest -v
+
+  dashboard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: dashboard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Typecheck
+        run: npm run typecheck
+      - name: UI renders API values (fixtures checked against SQL by pytest)
+        run: npm test
+      - name: Build
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
