@@ -1,0 +1,533 @@
+{
+ "data": {
+  "kpis": [
+   {
+    "completeness": "1",
+    "currency": "AUD",
+    "date_basis": "ads_account_local_date",
+    "denominator": "150",
+    "join_coverage": null,
+    "kpi_name": "spend",
+    "kpi_order": 1,
+    "model": null,
+    "numerator": "150",
+    "period_end": "2026-09-30",
+    "period_label": "2026-09",
+    "period_start": "2026-09-01",
+    "source_systems": [
+     "google_ads"
+    ],
+    "sql_ref": "sql/40_kpis.sql#spend",
+    "unit": "currency",
+    "value": "124093.91",
+    "warnings": [
+     "account_timezone_differs_from_reporting_timezone",
+     "fx_converted_at_daily_rate"
+    ]
+   },
+   {
+    "completeness": "1",
+    "currency": null,
+    "date_basis": "ads_account_local_date",
+    "denominator": null,
+    "join_coverage": null,
+    "kpi_name": "clicks",
+    "kpi_order": 2,
+    "model": null,
+    "numerator": null,
+    "period_end": "2026-09-30",
+    "period_label": "2026-09",
+    "period_start": "2026-09-01",
+    "source_systems": [
+     "google_ads"
+    ],
+    "sql_ref": "sql/40_kpis.sql#clicks",
+    "unit": "count",
+    "value": "27252",
+    "warnings": []
+   },
+   {
+    "completeness": "1",
+    "currency": null,
+    "date_basis": "ads_account_local_date",
+    "denominator": null,
+    "join_coverage": null,
+    "kpi_name": "impressions",
+    "kpi_order": 3,
+    "model": null,
+    "numerator": null,
+    "period_end": "2026-09-30",
+    "period_label": "2026-09",
+    "period_start": "2026-09-01",
+    "source_systems": [
+     "google_ads"
+    ],
+    "sql_ref": "sql/40_kpis.sql#impressions",
+    "unit": "count",
+    "value": "496845",
+    "warnings": []
+   },
+   {
+    "completeness": "1",
+    "currency": null,
+    "date_basis": "ads_account_local_date",
+    "denominator": null,
+    "join_coverage": null,
+    "kpi_name": "ads_platform_conversions",
+    "kpi_order": 4,
+    "model": "google_ads_platform_reported",
+    "numerator": null,
+    "period_end": "2026-09-30",
+    "period_label": "2026-09",
+    "period_start": "2026-09-01",
+    "source_systems": [
+     "google_ads"
+    ],
+    "sql_ref": "sql/40_kpis.sql#ads_platform_conversions",
+    "unit": "count",
+    "value": "1362.9",
+    "warnings": [
+     "platform_reported_not_crm_verified",
+     "aggregate_only"
+    ]
+   },
+   {
+    "completeness": "0.9333",
+    "currency": null,
+    "date_basis": "ga4_property_local_date",
+    "denominator": null,
+    "join_coverage": null,
+    "kpi_name": "ga4_sessions_paid_search",
+    "kpi_order": 5,
+    "model": null,
+    "numerator": null,
+    "period_end": "2026-09-30",
+    "period_label": "2026-09",
+    "period_start": "2026-09-01",
+    "source_systems": [
+     "ga4"
+    ],
+    "sql_ref": "sql/40_kpis.sql#ga4_sessions_paid_search",
+    "unit": "count",
+    "value": "31085",
+    "warnings": [
+     "sessions_are_not_people",
+     "aggregate_only",
+     "ga4_thresholding_applied"
+    ]
+   },
+   {
+    "completeness": "0.9333",
+    "currency": null,
+    "date_basis": "ga4_property_local_date",
+    "denominator": null,
+    "join_coverage": null,
+    "kpi_name": "ga4_generate_lead_events",
+    "kpi_order": 6,
+    "model": null,
+    "numerator": null,
+    "period_end": "2026-09-30",
+    "period_label": "2026-09",
+    "period_start": "2026-09-01",
+    "source_systems": [
+     "ga4"
+    ],
+    "sql_ref": "sql/40_kpis.sql#ga4_generate_lead_events",
+    "unit": "count",
+    "value": "1013",
+    "warnings": [
+     "ga4_event_is_not_crm_contact",
+     "aggregate_only",
+     "ga4_thresholding_applied"
+    ]
+   },
+   {
+    "completeness": "1",
+    "currency": null,
+    "date_basis": "lead_created",
+    "denominator": null,
+    "join_coverage": null,
+    "kpi_name": "leads",
+    "kpi_order": 7,
+    "model": null,
+    "numerator": null,
+    "period_end": "2026-09-30",
+    "period_label": "2026-09",
+    "period_start": "2026-09-01",
+    "source_systems": [
+     "hubspot"
+    ],
+    "sql_ref": "sql/40_kpis.sql#leads",
+    "unit": "count",
+    "value": "283",
+    "warnings": [
+     "deduplicated_by_exact_email_hash"
+    ]
+   },
+   {
+    "completeness": "0.9761",
+    "currency": null,
+    "date_basis": "mql_entered",
+    "denominator": "418",
+    "join_coverage": null,
+    "kpi_name": "mqls",
+    "kpi_order": 8,
+    "model": null,
+    "numerator": "408",
+    "period_end": "2026-09-30",
+    "period_label": "2026-09",
+    "period_start": "2026-09-01",
+    "source_systems": [
+     "hubspot"
+    ],
+    "sql_ref": "sql/40_kpis.sql#mqls",
+    "unit": "count",
+    "value": "130",
+    "warnings": [
+     "assumption:mql=hs_lifecyclestage_marketingqualifiedlead_date",
+     "stage_entry_date_missing"
+    ]
+   },
+   {
+    "completeness": "1",
+    "currency": null,
+    "date_basis": "sql_entered",
+    "denominator": "197",
+    "join_coverage": null,
+    "kpi_name": "sqls",
+    "kpi_order": 9,
+    "model": null,
+    "numerator": "197",
+    "period_end": "2026-09-30",
+    "period_label": "2026-09",
+    "period_start": "2026-09-01",
+    "source_systems": [
+     "hubspot"
+    ],
+    "sql_ref": "sql/40_kpis.sql#sqls",
+    "unit": "count",
+    "value": "63",
+    "warnings": [
+     "assumption:sql=hs_lifecyclestage_salesqualifiedlead_date"
+    ]
+   },
+   {
+    "completeness": "1",
+    "currency": null,
+    "date_basis": "deal_created",
+    "denominator": null,
+    "join_coverage": null,
+    "kpi_name": "opportunities",
+    "kpi_order": 10,
+    "model": null,
+    "numerator": null,
+    "period_end": "2026-09-30",
+    "period_label": "2026-09",
+    "period_start": "2026-09-01",
+    "source_systems": [
+     "hubspot"
+    ],
+    "sql_ref": "sql/40_kpis.sql#opportunities",
+    "unit": "count",
+    "value": "63",
+    "warnings": [
+     "assumption:opportunity=new_business_pipeline_deal_created"
+    ]
+   },
+   {
+    "completeness": "0.9206",
+    "currency": "AUD",
+    "date_basis": "deal_created",
+    "denominator": "63",
+    "join_coverage": null,
+    "kpi_name": "pipeline_created",
+    "kpi_order": 11,
+    "model": null,
+    "numerator": "58",
+    "period_end": "2026-09-30",
+    "period_label": "2026-09",
+    "period_start": "2026-09-01",
+    "source_systems": [
+     "hubspot"
+    ],
+    "sql_ref": "sql/40_kpis.sql#pipeline_created",
+    "unit": "currency",
+    "value": "2632433.15",
+    "warnings": [
+     "pipeline_is_not_bookings",
+     "fx_at_deal_created_date",
+     "excluded_null_amount_or_missing_fx"
+    ]
+   },
+   {
+    "completeness": "1",
+    "currency": null,
+    "date_basis": "deal_closed",
+    "denominator": null,
+    "join_coverage": null,
+    "kpi_name": "won_deals",
+    "kpi_order": 12,
+    "model": null,
+    "numerator": null,
+    "period_end": "2026-09-30",
+    "period_label": "2026-09",
+    "period_start": "2026-09-01",
+    "source_systems": [
+     "hubspot"
+    ],
+    "sql_ref": "sql/40_kpis.sql#won_deals",
+    "unit": "count",
+    "value": "9",
+    "warnings": []
+   },
+   {
+    "completeness": "1",
+    "currency": "AUD",
+    "date_basis": "deal_closed",
+    "denominator": "9",
+    "join_coverage": null,
+    "kpi_name": "closed_won_revenue",
+    "kpi_order": 13,
+    "model": null,
+    "numerator": "9",
+    "period_end": "2026-09-30",
+    "period_label": "2026-09",
+    "period_start": "2026-09-01",
+    "source_systems": [
+     "hubspot"
+    ],
+    "sql_ref": "sql/40_kpis.sql#closed_won_revenue",
+    "unit": "currency",
+    "value": "449113.08",
+    "warnings": [
+     "closed_won_deal_amount_not_recognised_revenue",
+     "fx_at_deal_closed_date"
+    ]
+   },
+   {
+    "completeness": "1",
+    "currency": null,
+    "date_basis": "deal_closed",
+    "denominator": "17",
+    "join_coverage": null,
+    "kpi_name": "win_rate",
+    "kpi_order": 14,
+    "model": null,
+    "numerator": "9",
+    "period_end": "2026-09-30",
+    "period_label": "2026-09",
+    "period_start": "2026-09-01",
+    "source_systems": [
+     "hubspot"
+    ],
+    "sql_ref": "sql/40_kpis.sql#win_rate",
+    "unit": "ratio",
+    "value": "0.5294",
+    "warnings": [
+     "closed_in_same_period_cohort"
+    ]
+   },
+   {
+    "completeness": "1",
+    "currency": "AUD",
+    "date_basis": "spend:ads_account_local_date|leads:lead_created",
+    "denominator": "283",
+    "join_coverage": null,
+    "kpi_name": "cpl",
+    "kpi_order": 15,
+    "model": null,
+    "numerator": "124093.91",
+    "period_end": "2026-09-30",
+    "period_label": "2026-09",
+    "period_start": "2026-09-01",
+    "source_systems": [
+     "google_ads",
+     "hubspot"
+    ],
+    "sql_ref": "sql/40_kpis.sql#cpl",
+    "unit": "currency_per_count",
+    "value": "438.4944",
+    "warnings": [
+     "denominator_includes_all_sources_not_only_paid",
+     "mixed_date_basis"
+    ]
+   },
+   {
+    "completeness": "0.9761",
+    "currency": "AUD",
+    "date_basis": "spend:ads_account_local_date|mqls:mql_entered",
+    "denominator": "130",
+    "join_coverage": null,
+    "kpi_name": "cost_per_mql",
+    "kpi_order": 16,
+    "model": null,
+    "numerator": "124093.91",
+    "period_end": "2026-09-30",
+    "period_label": "2026-09",
+    "period_start": "2026-09-01",
+    "source_systems": [
+     "google_ads",
+     "hubspot"
+    ],
+    "sql_ref": "sql/40_kpis.sql#cost_per_mql",
+    "unit": "currency_per_count",
+    "value": "954.5685",
+    "warnings": [
+     "denominator_includes_all_sources_not_only_paid",
+     "mixed_date_basis"
+    ]
+   },
+   {
+    "completeness": "1",
+    "currency": "AUD",
+    "date_basis": "spend:ads_account_local_date|sqls:sql_entered",
+    "denominator": "63",
+    "join_coverage": null,
+    "kpi_name": "cost_per_sql",
+    "kpi_order": 17,
+    "model": null,
+    "numerator": "124093.91",
+    "period_end": "2026-09-30",
+    "period_label": "2026-09",
+    "period_start": "2026-09-01",
+    "source_systems": [
+     "google_ads",
+     "hubspot"
+    ],
+    "sql_ref": "sql/40_kpis.sql#cost_per_sql",
+    "unit": "currency_per_count",
+    "value": "1969.7446",
+    "warnings": [
+     "denominator_includes_all_sources_not_only_paid",
+     "mixed_date_basis"
+    ]
+   },
+   {
+    "completeness": "0.9206",
+    "currency": "AUD",
+    "date_basis": "deal_created",
+    "denominator": null,
+    "join_coverage": "0.4286",
+    "kpi_name": "paid_search_sourced_pipeline",
+    "kpi_order": 18,
+    "model": "deterministic_v1",
+    "numerator": null,
+    "period_end": "2026-09-30",
+    "period_label": "2026-09",
+    "period_start": "2026-09-01",
+    "source_systems": [
+     "hubspot",
+     "google_ads"
+    ],
+    "sql_ref": "sql/40_kpis.sql#paid_search_sourced_pipeline",
+    "unit": "currency",
+    "value": "755380.18",
+    "warnings": [
+     "levels_included:direct,declared",
+     "excludes_aggregate_only_unknown_conflicted",
+     "attribution_not_causal"
+    ]
+   },
+   {
+    "completeness": "1",
+    "currency": null,
+    "date_basis": "revenue:deal_closed|spend:ads_account_local_date",
+    "denominator": "124093.91",
+    "join_coverage": "0.5556",
+    "kpi_name": "roas_attributed",
+    "kpi_order": 19,
+    "model": "deterministic_v1",
+    "numerator": "168850",
+    "period_end": "2026-09-30",
+    "period_label": "2026-09",
+    "period_start": "2026-09-01",
+    "source_systems": [
+     "google_ads",
+     "hubspot"
+    ],
+    "sql_ref": "sql/40_kpis.sql#roas_attributed",
+    "unit": "ratio",
+    "value": "1.3607",
+    "warnings": [
+     "attribution_not_causal",
+     "not_platform_roas",
+     "spend_and_revenue_periods_not_cohort_matched"
+    ]
+   },
+   {
+    "completeness": "1",
+    "currency": "AUD",
+    "date_basis": "spend:ads_account_local_date|customers:deal_closed",
+    "denominator": "3",
+    "join_coverage": "0.5556",
+    "kpi_name": "paid_media_cac_proxy",
+    "kpi_order": 20,
+    "model": "deterministic_v1",
+    "numerator": "124093.91",
+    "period_end": "2026-09-30",
+    "period_label": "2026-09",
+    "period_start": "2026-09-01",
+    "source_systems": [
+     "google_ads",
+     "hubspot"
+    ],
+    "sql_ref": "sql/40_kpis.sql#paid_media_cac_proxy",
+    "unit": "currency_per_count",
+    "value": "41364.6367",
+    "warnings": [
+     "paid_media_cost_only_not_full_cac",
+     "assumption:one_won_new_business_deal_equals_one_new_customer"
+    ]
+   }
+  ],
+  "period": {
+   "is_partial": false,
+   "period_end": "2026-09-30",
+   "period_label": "2026-09",
+   "period_start": "2026-09-01"
+  }
+ },
+ "metadata": {
+  "currency": "AUD",
+  "date_basis": "per_kpi (see data.kpis[].date_basis)",
+  "join_coverage": "0.4286",
+  "model": "deterministic_v1",
+  "source_systems": [
+   "ga4",
+   "google_ads",
+   "hubspot"
+  ],
+  "tenant_id": "tenant1",
+  "timezone": "Australia/Melbourne",
+  "warnings": [
+   "synthetic_fixture_data_not_real_performance",
+   "account_timezone_differs_from_reporting_timezone",
+   "aggregate_only",
+   "assumption:mql=hs_lifecyclestage_marketingqualifiedlead_date",
+   "assumption:one_won_new_business_deal_equals_one_new_customer",
+   "assumption:opportunity=new_business_pipeline_deal_created",
+   "assumption:sql=hs_lifecyclestage_salesqualifiedlead_date",
+   "attribution_not_causal",
+   "closed_in_same_period_cohort",
+   "closed_won_deal_amount_not_recognised_revenue",
+   "deduplicated_by_exact_email_hash",
+   "denominator_includes_all_sources_not_only_paid",
+   "excluded_null_amount_or_missing_fx",
+   "excludes_aggregate_only_unknown_conflicted",
+   "fx_at_deal_closed_date",
+   "fx_at_deal_created_date",
+   "fx_converted_at_daily_rate",
+   "ga4_event_is_not_crm_contact",
+   "ga4_thresholding_applied",
+   "levels_included:direct,declared",
+   "mixed_date_basis",
+   "not_platform_roas",
+   "paid_media_cost_only_not_full_cac",
+   "pipeline_is_not_bookings",
+   "platform_reported_not_crm_verified",
+   "sessions_are_not_people",
+   "spend_and_revenue_periods_not_cohort_matched",
+   "stage_entry_date_missing"
+  ]
+ }
+}

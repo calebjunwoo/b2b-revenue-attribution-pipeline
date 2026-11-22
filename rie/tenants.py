@@ -59,3 +59,26 @@ TENANTS = {
 }
 
 FX_CURRENCIES = {"USD": 1.52, "NZD": 0.91}  # 시작 환율 (→ AUD). JPY 는 의도적으로 없음
+
+# 합성 fixture tenant 표시 (API 경고·실계정 smoke 와 구분)
+for _t in TENANTS.values():
+    _t.setdefault("synthetic", True)
+
+
+def load_local_tenants(path=None):
+    """실계정 tenant 설정(비밀값 없음)을 config/tenants.local.json 에서 읽어 TENANTS 에 추가. 파일은 git 에 올리지 않는다."""
+    import json
+    from pathlib import Path
+    p = Path(path) if path else Path(__file__).resolve().parent.parent / "config" / "tenants.local.json"
+    if not p.exists():
+        return []
+    added = []
+    for tid, cfg in json.loads(p.read_text(encoding="utf-8")).items():
+        if tid in ("tenant1", "tenant2"):
+            raise ValueError("local tenant id must not reuse fixture tenant ids")
+        cfg = dict(cfg)
+        cfg["synthetic"] = False
+        cfg.setdefault("missing_ads_rows", [])
+        TENANTS[tid] = cfg
+        added.append(tid)
+    return added
