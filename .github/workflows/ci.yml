@@ -14,11 +14,11 @@ jobs:
     timeout-minutes: 15
     services:
       postgres:
-        image: postgres:18
+        image: postgres:16
         env:
           POSTGRES_USER: postgres
           POSTGRES_DB: revenue_engine
-          # CI 전용 일회성 컨테이너. 앱 역할 rie_app 은 비밀번호 없이 마이그레이션이 만든다.
+          # CI-only throwaway container. The app role rie_app is created by the migration, without a password.
           POSTGRES_HOST_AUTH_METHOD: trust
         ports: ["5432:5432"]
         options: >-
@@ -32,8 +32,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.15"
-          allow-prereleases: true
+          python-version: "3.13"
       - name: Install
         run: python -m pip install -r requirements.txt
       - name: Migrate (owner role)
@@ -75,3 +74,18 @@ jobs:
         run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: "1"
+
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Scan history for secrets
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -14,7 +14,7 @@
 | GA4 | 속성 있음 | property ID 만 필요 |
 | HubSpot | 계정 있음 | service key 1개 발급 |
 | Google 로그인 | 2024년에 만든 패스키 있음 | refresh token 발급 조건 충족 (새 패스키 7일 지연 문제 없음) |
-| Cloud 프로젝트 | **이 프로젝트 전용**으로 새로 만듦 | Mosaic 세션과 Cloud 프로젝트·OAuth 클라이언트를 공유하지 않음 (기획서의 독립 운영 원칙) |
+| Cloud 프로젝트 | **이 프로젝트 전용**으로 새로 만듦 | 다른 프로젝트·세션과 Cloud 프로젝트·OAuth 클라이언트를 공유하지 않음 (기획서의 독립 운영 원칙) |
 
 준비물:
 - [ ] 이 저장소의 `.venv`, 로컬 PostgreSQL 실행 중
@@ -44,7 +44,7 @@ Google 동의 결과에 위 두 scope 외의 권한이 섞이면 인증 스크�
 
 ### 3-1. Google Cloud 에서 한 번만 (이 프로젝트 전용 Cloud 프로젝트)
 
-1. Google Cloud 콘솔에서 **새 프로젝트**를 만든다 (Mosaic 용 프로젝트와 별개).
+1. Google Cloud 콘솔에서 **새 프로젝트**를 만든다 (다른 도구용 프로젝트와 별개).
 2. 이 프로젝트에서 **Google Ads API** 와 **Google Analytics Data API** 를 사용 설정한다.
 3. OAuth 동의 화면을 설정하고 scope 에 1번 표의 Google 두 개만 추가한다. 동의 화면을 '테스트' 상태로 둔다면 본인 Google 계정을 테스트 사용자로 추가한다.
 4. OAuth 클라이언트 ID 를 **데스크톱 앱** 유형으로 만든다 (loopback `http://127.0.0.1:<port>` + PKCE — 스크립트가 처리).

@@ -1,7 +1,9 @@
-# Python 3.15.2 에서 설치·동작 확인 (2026-11-23)
+# Python 3.13 에서 설치·동작 확인 (2026-12-05)
 psycopg[binary]==3.3.9
 pytest==9.2.0
 fastapi==0.165.0
 uvicorn==0.54.0
 httpx==0.28.1        # FastAPI TestClient
 keyring==25.7.0      # macOS Keychain (실계정 인증 스크립트)
+# fastapi 0.165.0 breaks with opentelemetry-api 1.46.0 (get_logger signature), so pin the last working release
+opentelemetry-api==1.45.0
