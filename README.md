@@ -1,5 +1,7 @@
 # B2B revenue attribution pipeline
 
+[![CI](https://github.com/calebjunwoo/b2b-revenue-attribution-pipeline/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/calebjunwoo/b2b-revenue-attribution-pipeline/actions/workflows/ci.yml)
+
 A Python and SQL pipeline that joins Google Ads spend, GA4 sessions and HubSpot contacts and deals, then reports what paid search actually produced in the CRM. Every KPI comes with how complete its data was and which assumptions it rests on.
 
 All numbers in this repository come from seeded synthetic data. It has no connection to real accounts.
