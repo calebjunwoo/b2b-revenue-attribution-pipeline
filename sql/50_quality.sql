@@ -1,4 +1,4 @@
--- 50_quality.sql — 품질 게이트 결과 기록 (run_id = current_setting('rie.run_id'))
+-- 50_quality.sql — records quality gate results (run_id = current_setting('rie.run_id'))
 DELETE FROM ops.data_quality_checks
 WHERE tenant_id = current_setting('rie.tenant_id') AND run_id = current_setting('rie.run_id');
 

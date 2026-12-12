@@ -1,6 +1,6 @@
--- 40_kpis.sql — 20개 KPI (기간 × KPI). 정의: data_dictionary.md §7.
--- 모든 행에 date_basis / source_systems / currency / completeness(+join_coverage) / warnings / sql_ref.
--- value 가 NULL 이면 "계산 불가"(분모 0, 환산 불가 등)이며 0 과 다르다.
+-- 40_kpis.sql — the 20 KPIs (period × KPI). Definitions: data_dictionary.md §7.
+-- Every row has date_basis / source_systems / currency / completeness (+join_coverage) / warnings / sql_ref.
+-- A NULL value means "cannot be calculated" (zero denominator, no conversion rate, etc.) and is not the same as 0.
 
 DROP TABLE IF EXISTS _agg;
 CREATE TEMP TABLE _agg ON COMMIT DROP AS

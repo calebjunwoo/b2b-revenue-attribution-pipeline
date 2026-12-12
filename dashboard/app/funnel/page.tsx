@@ -25,7 +25,7 @@ export default async function FunnelPage({ searchParams }: { searchParams: Promi
       <MetaBar meta={f.metadata} />
       <DataTable rows={f.data} columns={["group_key", "leads", "mqls", "sqls", "opportunities", "won_deals", "won_revenue_base"]}
         numeric={["leads", "mqls", "sqls", "opportunities", "won_deals", "won_revenue_base"]} />
-      <p className="small muted">(none) = 캠페인/채널을 확정할 근거가 없거나(aggregate_only·unknown·conflicted) 광고 외 채널. 단계 수는 데이터 마감 시점까지 도달한 사람 수.</p>
+      <p className="small muted">(none) = no evidence to settle the campaign or channel (aggregate_only, unknown, conflicted), or a non-ad channel. Stage counts are people who reached the stage by the data cutoff.</p>
     </>
   );
 }

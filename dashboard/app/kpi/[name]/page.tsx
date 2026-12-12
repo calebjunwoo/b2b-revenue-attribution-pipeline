@@ -27,17 +27,17 @@ export default async function KpiPage({ params, searchParams }:
       <div className="cards">
         <div className="card"><div className="label">mart.kpi_results</div>
           <div className="value" data-kpi={k.kpi_name} data-value={k.value ?? "null"}>{formatValue(k.value, k.unit, k.currency)}</div></div>
-        <div className="card"><div className="label">rows 에서 다시 계산</div>
+        <div className="card"><div className="label">Recomputed from rows</div>
           <div className="value" data-recomputed={d.data.recomputed ?? "null"}>{formatValue(d.data.recomputed, k.unit, k.currency)}</div></div>
-        <div className="card"><div className="label">일치</div>
+        <div className="card"><div className="label">Match</div>
           <div className={`value ${d.data.matches_kpi_value ? "ok" : "bad"}`} data-match={String(d.data.matches_kpi_value)}>
-            {d.data.matches_kpi_value ? "✓ 일치" : "✗ 불일치"}</div></div>
+            {d.data.matches_kpi_value ? "✓ Match" : "✗ Mismatch"}</div></div>
         <div className="card"><div className="label">completeness / join coverage</div>
           <div className="value">{k.completeness} / {k.join_coverage ?? "—"}</div></div>
       </div>
       {d.data.components && (
         <>
-          <h2>분자 / 분모</h2>
+          <h2>Numerator / denominator</h2>
           <table className="grid"><thead><tr><th>role</th><th>component</th><th className="num">value</th><th className="num">rows</th></tr></thead>
             <tbody>{(["numerator", "denominator"] as const).map((role) => {
               const c = d.data.components![role];
@@ -50,7 +50,7 @@ export default async function KpiPage({ params, searchParams }:
       )}
       {d.data.sql && (
         <>
-          <h2>행 {d.data.row_count}개 {d.data.truncated ? "(일부만 표시)" : ""}</h2>
+          <h2>{d.data.row_count} rows {d.data.truncated ? "(partial)" : ""}</h2>
           <DataTable rows={d.data.rows} rawLink />
           <h2>drilldown SQL</h2>
           <pre className="sql">{d.data.sql}</pre>

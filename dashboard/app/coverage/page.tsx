@@ -31,9 +31,9 @@ export default async function CoveragePage({ searchParams }: { searchParams: Pro
       </div>
       <h2>deal · contact</h2>
       <DataTable rows={c.data.coverage.filter((x) => x.entity_type !== "person") as never} numeric={["numerator", "denominator", "rate"]} />
-      <h2>보류 목록 (unmatched pool) — 이유별</h2>
+      <h2>Unmatched pool — by reason</h2>
       <DataTable rows={c.data.unmatched_by_reason as never} numeric={["n"]} />
-      <h2>미매칭 목록 — {entity} / {status} ({m.data.total}건 중 {m.data.items.length}건)</h2>
+      <h2>Unmatched records — {entity} / {status} ({m.data.items.length} of {m.data.total})</h2>
       <nav className="periods">
         {["person", "deal"].flatMap((e) => ["conflicted", "unknown"].map((s) => (
           <Link key={e + s} prefetch={false} href={`/coverage?entity=${e}&status=${s}`}

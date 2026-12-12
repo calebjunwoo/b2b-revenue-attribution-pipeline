@@ -1,4 +1,4 @@
-"""REV-003: 참조 무결성 — staging 은 FK 로 강제, raw 의 깨진 참조는 보류 목록과 품질 체크로 노출."""
+"""REV-003: referential integrity — staging enforces it with FKs; broken references in raw show up in the held list and quality checks."""
 import psycopg
 import pytest
 

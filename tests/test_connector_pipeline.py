@@ -1,8 +1,8 @@
-"""W3~W4 통합: 가짜 API → 커넥터 → raw → staging → matching → mart.
+"""W3–W4 integration: fake API → connectors → raw → staging → matching → mart.
 
-fixture 적재 경로와 같은 staging/mart 결과, 같은 KPI 기대값을 내야 한다. 이 경로에는 일부러
-증분 2회 실행, 429/503 재시도, 재시도 한도 초과로 인한 중단 후 재시작이 섞여 있다.
-모듈이 끝나면 DB 를 fixture 경로 상태로 되돌린다.
+It must produce the same staging/mart results and the same KPI expectations as the fixture load path. This path deliberately
+mixes in two incremental runs, 429/503 retries, and a restart after a stop caused by exceeding the retry limit.
+When the module finishes, the DB is returned to the fixture-path state.
 """
 import json
 import re
@@ -36,9 +36,9 @@ def connector_db(conn, app):
     reset_schemas(conn)
     log = {"sleeps": Sleeps(), "runs": []}
     retry = RetryPolicy(max_attempts=4, base_delay=0.5, sleep=log["sleeps"])
-    load_fx(app, FIXTURES / "tenant1" / "fx_rates.jsonl")  # 환율은 별도 참조 데이터(커넥터 범위 밖)
+    load_fx(app, FIXTURES / "tenant1" / "fx_rates.jsonl")  # exchange rates are separate reference data (outside the connectors)
 
-    # tenant1: 증분 2회 + 일시적 429/503
+    # tenant1: two incremental runs + transient 429/503
     register_tenant(app, "tenant1")
     early = datetime(2026, 10, 1, tzinfo=timezone.utc)
     t1a = FakeTransport(FakeGoogleAds("tenant1"), FakeGA4("tenant1"), FakeHubSpot("tenant1", as_of=early),
@@ -49,7 +49,7 @@ def connector_db(conn, app):
     for a in build_adapters("tenant1", t1b, retry=retry, ga4_page_size=4, hubspot_page_size=60):
         log["runs"].append(("tenant1", "second", run_sync(app, "tenant1", a)))
 
-    # tenant2: 재시도 한도를 넘는 429 로 중단 → 같은 커서에서 재시작
+    # tenant2: stopped by 429s beyond the retry limit → restart from the same cursor
     register_tenant(app, "tenant2")
     t2a = FakeTransport(FakeGoogleAds("tenant2"), FakeGA4("tenant2"), FakeHubSpot("tenant2", page_size=10), fault=always_after(25))
     log["t2_failed"] = [run_sync(app, "tenant2", a) for a in build_adapters("tenant2", t2a, retry=retry, hubspot_page_size=10)]
@@ -62,7 +62,7 @@ def connector_db(conn, app):
     after = {(t, tab): table_checksum(conn, tab, t, EXCLUDE) for t in TENANTS for tab in COMPARE}
     log["before"], log["after"] = before, after
 
-    # 세 번째 실행: 새 데이터 없음 → 0행
+    # third run: no new data → 0 rows
     t1c = FakeTransport(FakeGoogleAds("tenant1"), FakeGA4("tenant1"), FakeHubSpot("tenant1"))
     log["third"] = [run_sync(app, "tenant1", a) for a in build_adapters("tenant1", t1c, retry=retry)]
     yield log
@@ -91,8 +91,8 @@ def test_all_tenant1_runs_succeeded_with_retries(connector_db):
     runs = [r for t, phase, r in connector_db["runs"]]
     assert all(r.status == "succeeded" for r in runs), [(r.status, r.error_code) for r in runs]
     assert all(r.cursor.get("complete") for r in runs)
-    assert connector_db["sleeps"].count(0.0) >= 2  # Retry-After: 0 존중
-    assert 0.5 in connector_db["sleeps"]           # 503 → 지수 backoff 첫 단계
+    assert connector_db["sleeps"].count(0.0) >= 2  # Retry-After: 0 respected
+    assert 0.5 in connector_db["sleeps"]           # 503 → first exponential backoff step
 
 
 def test_incremental_second_run_fetches_only_new_window(conn, connector_db):
@@ -113,10 +113,10 @@ def test_restart_resumes_from_last_committed_cursor(conn, connector_db):
     assert all(r.status == "succeeded" for r in resumed)
     bad = next(r for r in failed if r.status == "failed")
     assert bad.pages > 0 and not bad.cursor.get("complete")
-    # 재시작한 첫 요청은 처음(8/1)이 아니라 중단 지점 이후
+    # the first request after the restart starts after the stop point, not from the beginning (8/1)
     q = connector_db["t2b_first_request"].body["query"]
     assert "2026-08-01" not in q
-    # 실패 실행에서 커밋한 행 + 재시작 행 = 전체 (중복 없음)
+    # rows committed by the failed run + rows from the restart = everything (no duplicates)
     n = conn.execute("SELECT count(*), count(DISTINCT (campaign_id, date_local)) FROM raw.ads_campaign_daily WHERE tenant_id='tenant2'").fetchone()
     assert n[0] == n[1]
 
@@ -127,7 +127,7 @@ def test_no_unbounded_retry_in_failed_run(conn, connector_db):
     assert r and all(h429 <= 4 and retries <= 3 for h429, retries, _ in r)
 
 
-# ---------------------------------------------------------------- smoke test 명령 (가짜 API 로만 실행)
+# ---------------------------------------------------------------- smoke test command (runs only against the fake APIs)
 @pytest.mark.parametrize("source", ["google_ads", "ga4", "hubspot"])
 def test_smoke_reconciles_against_source_aggregates(app, connector_db, tmp_path, source):
     from rie import smoke
@@ -136,8 +136,8 @@ def test_smoke_reconciles_against_source_aggregates(app, connector_db, tmp_path,
                               until=date(2026, 11, 15), out_dir=tmp_path, retry=RetryPolicy(sleep=lambda s: None))
     text = path.read_text()
     assert ok and res.status == "succeeded", text
-    assert "✅ 원본과 일치" in text and "@example" not in text and "fake-placeholder" not in text
-    for req in t.log:  # smoke 는 읽기 요청만
+    assert "✅ matches the source" in text and "@example" not in text and "fake-placeholder" not in text
+    for req in t.log:  # smoke makes read requests only
         assert req.method in ("GET", "POST") and not re.search(r"mutate|batch/(create|update|upsert)|:create", req.url)
 
 

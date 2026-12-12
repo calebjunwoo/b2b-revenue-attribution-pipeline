@@ -1,10 +1,10 @@
 """Independent expected-value calculator ("oracle").
 
-fixture JSONL 파일을 DB 없이 순수 Python 으로 읽어 data_dictionary.md 의 규칙대로
-attribution 과 20개 KPI 를 계산한다. SQL 구현과 코드를 공유하지 않으므로, 두 결과가
-같으면 규칙이 문서대로 두 번 구현됐다는 근거가 된다.
+Reads the fixture JSONL files in pure Python, without a database, and computes attribution and the 20 KPIs
+following the rules in data_dictionary.md. It shares no code with the SQL implementation, so when the two results
+agree, the rules have been implemented twice as documented.
 
-    python -m rie.oracle fixtures/tenant1      # expected_kpis.json 출력
+    python -m rie.oracle fixtures/tenant1      # writes expected_kpis.json
 """
 from __future__ import annotations
 
@@ -129,7 +129,7 @@ def compute_expected(d: Path) -> dict:
     cfg = TENANTS[tenant]
     tz = ZoneInfo(cfg["reporting_timezone"])
     base = cfg["base_currency"]
-    fx_dir = d.parent / "tenant1"  # FX 는 전역 참조 데이터(tenant1 fixture 에 포함)
+    fx_dir = d.parent / "tenant1"  # FX is global reference data (included in the tenant1 fixture)
     fx = {}
     for r in read(fx_dir, "fx_rates"):
         fx.setdefault((r["rate_date"], r["from_ccy"], r["to_ccy"]), Decimal(r["rate"]))

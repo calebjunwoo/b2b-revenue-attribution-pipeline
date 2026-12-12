@@ -1,4 +1,4 @@
-"""REV-002: 합성 데이터가 재현 가능하고, 요구한 데이터 문제를 실제로 포함하는지."""
+"""REV-002: synthetic data is reproducible and really contains the required data problems."""
 import json
 from collections import Counter, defaultdict
 
@@ -40,14 +40,14 @@ def test_contains_required_edge_cases():
         latest[r["contact_id"]] = r
     assert 990 <= len(latest) <= 1100, "tenant1 ≈ 1,000 contacts"
     props = [r["props_json"] for r in latest.values()]
-    # 누락 UTM
+    # missing UTMs
     assert sum(1 for p in props if not p.get("utm_source") and not p.get("utm_campaign")) > 200
-    # 중복 contact (이메일 정규화 기준)
+    # duplicate contacts (by normalized email)
     emails = Counter(p["email"].strip().lower() for p in props if p.get("email"))
     assert sum(1 for n in emails.values() if n > 1) >= 20
-    # 재수집 스냅샷 (같은 contact_id 여러 행)
+    # re-fetched snapshots (several rows for the same contact_id)
     assert len(contacts) > len(latest)
-    # association 1:N 과 N:M
+    # 1:N and N:M associations
     assoc = _rows("hubspot_associations")
     per_deal, per_contact = defaultdict(set), defaultdict(set)
     for a in assoc:
@@ -55,16 +55,16 @@ def test_contains_required_edge_cases():
         per_contact[a["contact_id"]].add(a["deal_id"])
     assert any(len(v) > 1 for v in per_deal.values()), "deal with many contacts"
     assert any(len(v) > 1 for v in per_contact.values()), "contact with many deals"
-    # 다중 통화 (환율 없는 JPY 포함)
+    # multiple currencies (including JPY with no exchange rate)
     deals = _rows("hubspot_deals")
     assert {"AUD", "USD", "NZD", "JPY"} <= {d["currency"] for d in deals}
     assert "JPY" not in {f["from_ccy"] for f in _rows("fx_rates")}
-    # 날짜 경계 (UTC 와 멜버른 날짜의 월이 다른 레코드)
+    # date boundaries (records whose UTC and Melbourne dates fall in different months)
     assert any(r["created_at"].startswith("2026-09-30T14") for r in contacts)
     assert any(d["closed_at"] and d["closed_at"].startswith("2026-10-31T13") for d in deals)
-    # 고아 association
+    # orphan associations
     assert 99999999 in {a["contact_id"] for a in assoc}
-    # 두 계정 통화/타임존
+    # two account currencies / time zones
     ads = _rows("ads_campaign_daily")
     assert {(r["account_currency"], r["account_timezone"]) for r in ads} == {("AUD", "Australia/Melbourne"), ("USD", "America/Los_Angeles")}
 

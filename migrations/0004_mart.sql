@@ -1,4 +1,4 @@
--- 0004: MART 계층 — 대시보드/KPI 용. 모든 수치 행에 기준(date_basis), 원천, 통화, 완전성 표시.
+-- 0004: MART layer for the dashboard and KPIs. Every numeric row carries its basis (date_basis), sources, currency and completeness.
 CREATE TABLE IF NOT EXISTS mart.reporting_periods (
     tenant_id text NOT NULL, period_label text NOT NULL,
     period_start date NOT NULL, period_end date NOT NULL,
@@ -62,7 +62,7 @@ CREATE TABLE IF NOT EXISTS mart.unmatched_pool (
 CREATE TABLE IF NOT EXISTS mart.kpi_results (
     tenant_id text NOT NULL, period_label text NOT NULL, period_start date NOT NULL, period_end date NOT NULL,
     kpi_order integer NOT NULL, kpi_name text NOT NULL,
-    value numeric(20,4),                     -- NULL = 계산 불가(0과 다름)
+    value numeric(20,4),                     -- NULL = cannot be calculated (not the same as 0)
     unit text NOT NULL CHECK (unit IN ('currency','count','ratio','currency_per_count')),
     currency char(3),
     date_basis text NOT NULL,

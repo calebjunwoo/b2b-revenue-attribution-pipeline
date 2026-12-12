@@ -1,11 +1,11 @@
-# KPI 결과 — tenant1 (합성 데이터, 실제 성과 아님)
+# KPI results — tenant1 (synthetic data, not real performance)
 
-SQL 값은 `mart.kpi_results`, 기대값은 `rie/oracle.py`(fixture 를 Python 으로 독립 계산).
+SQL values come from `mart.kpi_results`; expected values from `rie/oracle.py` (an independent Python calculation over the fixtures).
 
 
 ## 2026-08
 
-| # | KPI | SQL 값 | 기대값 | 일치 | 단위 | 통화 | date_basis | source | model | completeness | join_coverage | warnings |
+| # | KPI | SQL value | Expected | Match | Unit | Currency | date_basis | source | model | completeness | join_coverage | warnings |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | spend | 133,295.64 | 133,295.64 | ✅ | currency | AUD | ads_account_local_date | google_ads |  | 0.9935 |  | missing_account_days<br>account_timezone_differs_from_reporting_timezone<br>fx_converted_at_daily_rate |
 | 2 | clicks | 29,076 | 29,076 | ✅ | count |  | ads_account_local_date | google_ads |  | 0.9935 |  | missing_account_days |
@@ -30,7 +30,7 @@ SQL 값은 `mart.kpi_results`, 기대값은 `rie/oracle.py`(fixture 를 Python �
 
 ## 2026-09
 
-| # | KPI | SQL 값 | 기대값 | 일치 | 단위 | 통화 | date_basis | source | model | completeness | join_coverage | warnings |
+| # | KPI | SQL value | Expected | Match | Unit | Currency | date_basis | source | model | completeness | join_coverage | warnings |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | spend | 124,093.91 | 124,093.91 | ✅ | currency | AUD | ads_account_local_date | google_ads |  | 1.0000 |  | account_timezone_differs_from_reporting_timezone<br>fx_converted_at_daily_rate |
 | 2 | clicks | 27,252 | 27,252 | ✅ | count |  | ads_account_local_date | google_ads |  | 1.0000 |  |  |
@@ -55,7 +55,7 @@ SQL 값은 `mart.kpi_results`, 기대값은 `rie/oracle.py`(fixture 를 Python �
 
 ## 2026-10
 
-| # | KPI | SQL 값 | 기대값 | 일치 | 단위 | 통화 | date_basis | source | model | completeness | join_coverage | warnings |
+| # | KPI | SQL value | Expected | Match | Unit | Currency | date_basis | source | model | completeness | join_coverage | warnings |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | spend | 131,453.31 | 131,453.31 | ✅ | currency | AUD | ads_account_local_date | google_ads |  | 0.9935 |  | missing_account_days<br>account_timezone_differs_from_reporting_timezone<br>fx_converted_at_daily_rate |
 | 2 | clicks | 28,568 | 28,568 | ✅ | count |  | ads_account_local_date | google_ads |  | 0.9935 |  | missing_account_days |
@@ -80,7 +80,7 @@ SQL 값은 `mart.kpi_results`, 기대값은 `rie/oracle.py`(fixture 를 Python �
 
 ## 2026-11
 
-| # | KPI | SQL 값 | 기대값 | 일치 | 단위 | 통화 | date_basis | source | model | completeness | join_coverage | warnings |
+| # | KPI | SQL value | Expected | Match | Unit | Currency | date_basis | source | model | completeness | join_coverage | warnings |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | spend | 59,649.88 | 59,649.88 | ✅ | currency | AUD | ads_account_local_date | google_ads |  | 1.0000 |  | account_timezone_differs_from_reporting_timezone<br>fx_converted_at_daily_rate |
 | 2 | clicks | 12,106 | 12,106 | ✅ | count |  | ads_account_local_date | google_ads |  | 1.0000 |  |  |

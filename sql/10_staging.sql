@@ -1,5 +1,5 @@
 -- 10_staging.sql — RAW → STAGING (tenant = current_setting('rie.tenant_id'))
--- 한 트랜잭션 안에서 tenant 행을 지우고 다시 만든다 → 몇 번을 실행해도 결과가 같다(멱등).
+-- Deletes and rebuilds the tenant's rows in one transaction → the result is the same however many times it runs (idempotent).
 
 DELETE FROM staging.attribution               WHERE tenant_id = current_setting('rie.tenant_id');
 DELETE FROM staging.identity_matches          WHERE tenant_id = current_setting('rie.tenant_id');
@@ -13,14 +13,14 @@ DELETE FROM staging.ads_clicks                WHERE tenant_id = current_setting(
 DELETE FROM staging.ads_spend_daily           WHERE tenant_id = current_setting('rie.tenant_id');
 DELETE FROM staging.ads_campaigns             WHERE tenant_id = current_setting('rie.tenant_id');
 
--- FX: 전역 참조 데이터. 같은 날짜·통화쌍에 provider 가 여럿이면 이름순 첫 번째(결정적).
+-- FX: global reference data. If several providers cover the same date and currency pair, the first by name wins (deterministic).
 DELETE FROM staging.fx_rates;
 INSERT INTO staging.fx_rates (rate_date, from_ccy, to_ccy, rate, provider)
 SELECT DISTINCT ON (rate_date, from_ccy, to_ccy) rate_date, from_ccy, to_ccy, rate, provider
 FROM raw.fx_rates
 ORDER BY rate_date, from_ccy, to_ccy, provider;
 
--- Google Ads 캠페인 차원: 가장 최근 날짜·수집본의 이름 사용
+-- Google Ads campaign dimension: uses the name from the latest date and fetch
 INSERT INTO staging.ads_campaigns (tenant_id, ads_account_id, campaign_id, campaign_name, name_norm, account_currency, account_timezone)
 SELECT DISTINCT ON (campaign_id) tenant_id, ads_account_id, campaign_id, campaign_name,
        staging.norm_text(campaign_name), account_currency, account_timezone
@@ -28,7 +28,7 @@ FROM raw.ads_campaign_daily
 WHERE tenant_id = current_setting('rie.tenant_id')
 ORDER BY campaign_id, date_local DESC, fetched_at DESC;
 
--- 일별 광고비: (campaign, date) 당 최신 수집본 1행
+-- Daily ad spend: one row per (campaign, date) from the latest fetch
 INSERT INTO staging.ads_spend_daily (tenant_id, ads_account_id, campaign_id, date_local, account_currency, account_timezone,
                                      cost, clicks, impressions, conversions_platform, fetched_at)
 SELECT DISTINCT ON (campaign_id, date_local) tenant_id, ads_account_id, campaign_id, date_local, account_currency, account_timezone,
@@ -37,7 +37,7 @@ FROM raw.ads_campaign_daily
 WHERE tenant_id = current_setting('rie.tenant_id')
 ORDER BY campaign_id, date_local, fetched_at DESC;
 
--- 클릭 ID 는 해시만 staging 으로
+-- Only click ID hashes go to staging
 INSERT INTO staging.ads_clicks (tenant_id, ads_account_id, gclid_hash, campaign_id, click_date_local)
 SELECT DISTINCT ON (staging.sha256_hex(btrim(gclid))) tenant_id, ads_account_id, staging.sha256_hex(btrim(gclid)), campaign_id, click_date_local
 FROM raw.ads_click_view
@@ -54,7 +54,7 @@ FROM raw.ga4_reports
 WHERE tenant_id = current_setting('rie.tenant_id') AND requested_report = 'daily_acquisition_v1'
 ORDER BY property_id, date_local, dims_key, requested_at DESC;
 
--- Contacts: 최신 스냅샷, archived 제외, 이메일 해시로 사람 단위 병합(정확 일치만)
+-- Contacts: latest snapshot, archived excluded, merged into people by email hash (exact match only)
 INSERT INTO staging.contacts (tenant_id, contact_id, portal_id, person_id, email_hash, created_at, lead_created_date_local,
                               lifecyclestage, mql_at, sql_at, utm_source, utm_medium, utm_campaign_norm,
                               gclid_hash, has_gclid, has_gbraid, hs_analytics_source, snapshot_updated_at)
@@ -101,7 +101,7 @@ FROM staging.contacts
 WHERE tenant_id = current_setting('rie.tenant_id')
 GROUP BY tenant_id, person_id;
 
--- Deals: 최신 스냅샷, archived 제외, 기준 통화 환산(생성일·마감일 환율 각각, 로컬 날짜 기준)
+-- Deals: latest snapshot, archived excluded, converted to the base currency (rates on the create and close dates, by local date)
 INSERT INTO staging.deals (tenant_id, deal_id, portal_id, amount, currency, pipeline, stage, created_at, created_date_local,
                            closed_at, closed_date_local, is_won, is_lost, is_new_business,
                            amount_base_at_create, fx_rate_at_create, amount_base_at_close, fx_rate_at_close, snapshot_updated_at)
@@ -131,7 +131,7 @@ SELECT tenant_id, deal_id, portal_id, amount, ccy, pipeline, stage, created_at, 
        round(amount * rate_c, 2), rate_c, round(amount * rate_k, 2), rate_k, updated_at
 FROM r;
 
--- 존재하는(최신·비보관) contact/deal 사이의 association 만 내린다. 나머지는 unmatched_pool 로.
+-- Only associations between existing (latest, non-archived) contacts and deals go down. The rest go to unmatched_pool.
 INSERT INTO staging.contact_deal_associations (tenant_id, contact_id, deal_id, person_id, association_type_id, association_label)
 SELECT a.tenant_id, a.contact_id, a.deal_id, c.person_id, a.association_type_id, a.association_label
 FROM raw.hubspot_associations a
@@ -139,7 +139,7 @@ JOIN staging.contacts c ON c.tenant_id = a.tenant_id AND c.portal_id = a.portal_
 JOIN staging.deals d    ON d.tenant_id = a.tenant_id AND d.portal_id = a.portal_id AND d.deal_id = a.deal_id
 WHERE a.tenant_id = current_setting('rie.tenant_id');
 
--- 단계 진입 이벤트 (HubSpot 날짜 속성 기반; 변경 이력 API 는 W4 에서 확인)
+-- Stage entry events (from HubSpot date properties; the change-history API is checked in W4)
 INSERT INTO staging.funnel_stage_events (tenant_id, entity_ref, stage, entered_at, source, known_from)
 SELECT p.tenant_id, 'person:' || p.person_id, s.stage, s.at, s.src, k.known_from
 FROM staging.persons p

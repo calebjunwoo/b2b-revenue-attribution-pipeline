@@ -1,7 +1,7 @@
 -- 20_matching.sql — deterministic matching only (model = 'deterministic_v1')
--- 규칙 문서: data_dictionary.md §6. 확률/유사도 매칭 없음. 불명확하면 unknown, 모순이면 conflicted.
+-- Rules: data_dictionary.md §6. No probabilistic or similarity matching. Unclear → unknown, contradictory → conflicted.
 
--- ---------------------------------------------------------------- contact 단위 증거
+-- ---------------------------------------------------------------- contact-level evidence
 DROP TABLE IF EXISTS _contact_ev;
 CREATE TEMP TABLE _contact_ev ON COMMIT DROP AS
 WITH c AS (SELECT * FROM staging.contacts WHERE tenant_id = current_setting('rie.tenant_id')),
@@ -64,7 +64,7 @@ CROSS JOIN LATERAL (
     )) AS v(status, level, key, reason)
 ) x;
 
--- 증거 원장 (어떤 필드가 어떤 대상과 연결됐는지)
+-- Evidence ledger (which field linked to which target)
 INSERT INTO staging.identity_matches (tenant_id, source_ref, target_ref, method, match_kind, evidence_ref, confidence)
 SELECT tenant_id, 'contact:' || contact_id, 'campaign:' || click_campaign, 'gclid_click_view', 'deterministic',
        'ads_click_view:sha256:' || left(gclid_hash, 16), 'direct'
@@ -98,7 +98,7 @@ SELECT DISTINCT a.tenant_id, 'deal:' || a.deal_id, 'person:' || a.person_id, 'cr
        'hubspot:association_type=' || a.association_type_id, 'direct'
 FROM staging.contact_deal_associations a WHERE a.tenant_id = current_setting('rie.tenant_id');
 
--- ---------------------------------------------------------------- person 단위 병합
+-- ---------------------------------------------------------------- person-level merge
 INSERT INTO staging.attribution (tenant_id, entity_type, entity_id, status, confidence_level, channel, campaign_id, attribution_key, reason, model)
 WITH ca AS (
     SELECT c.person_id, a.*
@@ -133,7 +133,7 @@ FROM g CROSS JOIN LATERAL (
     )) AS v(status, level, key, reason)
 ) x;
 
--- ---------------------------------------------------------------- deal 단위 (association 을 따라 사람 → deal)
+-- ---------------------------------------------------------------- deal level (follows associations from person → deal)
 INSERT INTO staging.attribution (tenant_id, entity_type, entity_id, status, confidence_level, channel, campaign_id, attribution_key, reason, model)
 WITH ap AS (
     SELECT DISTINCT deal_id, person_id FROM staging.contact_deal_associations WHERE tenant_id = current_setting('rie.tenant_id')

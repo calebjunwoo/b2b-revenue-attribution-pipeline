@@ -1,13 +1,13 @@
--- 0005: Row-level security + 앱 전용 비소유자 역할 + sync_runs 관측 컬럼.
--- 마이그레이션은 소유자(관리자) 연결로만 실행한다. 앱(적재·변환·커넥터)은 rie_app 으로 접속한다.
--- rie_app: 슈퍼유저 아님, BYPASSRLS 아님, 어떤 테이블의 소유자도 아님 → RLS 를 우회할 수 없다.
+-- 0005: row-level security, an app-only non-owner role, and observation columns on sync_runs.
+-- Migrations run only on the owner (admin) connection. The app (load, transform, connectors) connects as rie_app.
+-- rie_app: not a superuser, no BYPASSRLS, owns no tables → it cannot bypass RLS.
 DO $$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rie_app') THEN
         CREATE ROLE rie_app LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOINHERIT;
     END IF;
 END $$;
--- 이미 있던 역할이 위험한 속성을 갖고 있으면 중단
+-- Stop if an existing role has dangerous attributes
 DO $$
 BEGIN
     IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rie_app' AND (rolsuper OR rolbypassrls OR rolcreaterole)) THEN
@@ -27,9 +27,9 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON ops.tenants, ops.connections, ops.sync_r
 GRANT SELECT, INSERT ON ops.audit_events TO rie_app;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA ops TO rie_app;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA staging TO rie_app;
--- ops.schema_migrations 에는 권한 없음 (스키마 변경은 관리자만)
+-- No privileges on ops.schema_migrations (only admins change the schema)
 
--- tenant 경계 정책: tenant_id 를 가진 모든 테이블. current_setting 이 없으면 NULL → 0행.
+-- Tenant boundary policy on every table with tenant_id. Without current_setting the value is NULL → 0 rows.
 DO $$
 DECLARE r record; col text;
 BEGIN
@@ -51,5 +51,5 @@ BEGIN
     END LOOP;
 END $$;
 
--- 이후 마이그레이션이 만드는 테이블에도 같은 권한
+-- Tables created by later migrations get the same privileges
 ALTER DEFAULT PRIVILEGES IN SCHEMA raw, staging, mart GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO rie_app;

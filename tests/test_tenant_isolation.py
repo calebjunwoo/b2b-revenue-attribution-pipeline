@@ -1,4 +1,4 @@
-"""REV-003: tenant 간 데이터가 섞이지 않는다."""
+"""REV-003: data never mixes between tenants."""
 from rie.transform import build_tenant
 from tests.conftest import table_checksum
 
@@ -9,13 +9,13 @@ def test_overlapping_source_ids_stay_separate(conn):
     shared = conn.execute(
         "SELECT count(*) FROM (SELECT contact_id FROM staging.contacts GROUP BY contact_id HAVING count(DISTINCT tenant_id) = 2) s").fetchone()[0]
     assert shared > 0, "fixture should reuse contact ids across tenants"
-    # 모든 association 의 person 은 같은 tenant 의 같은 contact 에서 온 것이어야 한다
+    # every association's person must come from the same contact in the same tenant
     cross = conn.execute("""
         SELECT count(*) FROM staging.contact_deal_associations a
         WHERE NOT EXISTS (SELECT 1 FROM staging.contacts c WHERE c.tenant_id = a.tenant_id
                           AND c.contact_id = a.contact_id AND c.person_id = a.person_id)""").fetchone()[0]
     assert cross == 0
-    # 같은 contact_id 라도 tenant 별 attribution 이 따로 존재
+    # the same contact_id still has separate attribution per tenant
     both = conn.execute("""
         SELECT count(*) FROM staging.attribution a1 JOIN staging.attribution a2
           ON a1.entity_type = a2.entity_type AND a1.entity_id = a2.entity_id AND a1.tenant_id = 'tenant1' AND a2.tenant_id = 'tenant2'

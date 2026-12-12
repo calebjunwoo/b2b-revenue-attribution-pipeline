@@ -1,4 +1,4 @@
-"""로그에서 비밀값·원문 PII 를 지운다. 모든 rie/uvicorn 로거에 적용."""
+"""Scrubs secrets and raw PII from logs. Applied to every rie/uvicorn logger."""
 import logging
 import re
 

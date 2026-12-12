@@ -1,4 +1,4 @@
-"""REV-003: tenant 경계를 DB 정책(RLS)으로 강제. 앱 역할은 RLS 를 우회할 수 없다."""
+"""REV-003: the tenant boundary is enforced by DB policy (RLS). The app role cannot bypass RLS."""
 import psycopg
 import pytest
 
@@ -52,7 +52,7 @@ def test_app_sees_only_its_tenant(conn, app, tenant, other):
             if foreign:
                 leaks.append(t)
     assert not leaks, leaks
-    # 관리자 기준으로 다른 tenant 데이터가 실제로 존재하는 테이블에서 검사했는지 확인
+    # confirm the check ran on tables where another tenant's data really exists (as seen by the admin)
     assert conn.execute("SELECT count(*) FROM staging.contacts WHERE tenant_id = %s", (other,)).fetchone()[0] > 0
 
 

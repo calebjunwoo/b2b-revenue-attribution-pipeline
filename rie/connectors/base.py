@@ -1,9 +1,9 @@
 """Common adapter interface, transport, retry policy.
 
-- Transport: Request → Response. 실제 네트워크 구현은 없다(DisabledTransport 가 항상 거부).
-- RetryPolicy: 429 / 5xx 만 재시도, 지수 backoff + Retry-After 존중, 최대 시도 횟수 고정(무제한 재시도 금지).
-- SourceAdapter.units(cursor): 커밋 단위(Unit)를 차례로 내놓는다. 각 Unit 은 raw 테이블 행과
-  "이 Unit 까지 반영된 뒤의 커서"를 함께 가진다 → 중간 실패 후 재시작 시 마지막 커밋 지점부터 이어 간다.
+- Transport: Request → Response. There is no real network implementation (DisabledTransport always refuses).
+- RetryPolicy: retries only 429 / 5xx, with exponential backoff that respects Retry-After and a fixed maximum number of attempts (never unlimited).
+- SourceAdapter.units(cursor): yields commit units (Unit) in order. Each Unit carries its raw table rows and
+  "the cursor after this Unit is applied" → after a mid-run failure, a restart continues from the last commit.
 """
 from __future__ import annotations
 
@@ -45,7 +45,7 @@ class TransportDisabled(RuntimeError):
 
 
 class DisabledTransport:
-    """MVP 기본값. 실제 Google/HubSpot 서버로 요청을 보내지 않는다."""
+    """MVP default. Never sends requests to the real Google/HubSpot servers."""
 
     def send(self, request: Request) -> Response:
         raise TransportDisabled(
@@ -73,7 +73,7 @@ class RetryStats:
 
 @dataclass
 class RetryPolicy:
-    max_attempts: int = 5          # 첫 시도 포함. 무제한 재시도 금지
+    max_attempts: int = 5          # including the first attempt. Never unlimited retries
     base_delay: float = 1.0
     max_delay: float = 60.0
     retry_statuses: tuple = (429, 500, 502, 503, 504)
@@ -113,25 +113,25 @@ class RetryPolicy:
 
 @dataclass
 class Unit:
-    """한 번에 커밋할 묶음. rows: {raw_table: [row dict]}"""
+    """A batch committed at once. rows: {raw_table: [row dict]}"""
     rows: dict
     cursor: dict
     fetched_at: str
 
 
 class SourceAdapter(Protocol):
-    source: str            # ops.sync_runs.source, 예: 'connector:google_ads'
-    raw_tables: tuple      # 이 어댑터가 쓰는 raw 테이블
+    source: str            # ops.sync_runs.source, e.g. 'connector:google_ads'
+    raw_tables: tuple      # raw tables this adapter writes
 
     def units(self, cursor: dict | None) -> Iterator[Unit]: ...
 
     def finalize(self, cursor: dict) -> dict:
-        """모든 Unit 성공 후 다음 증분 실행용 커서."""
+        """Cursor for the next incremental run, after every Unit succeeds."""
         ...
 
 
 @dataclass
 class Credentials:
-    """secret 원문 대신 참조. 가짜 API 는 fake-* 토큰만 받는다."""
+    """A reference instead of the raw secret. The fake APIs only accept fake-* tokens."""
     secret_ref: str
     token: str = "fake-token"

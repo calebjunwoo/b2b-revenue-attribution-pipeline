@@ -1,9 +1,9 @@
 export type Unit = "currency" | "count" | "ratio" | "currency_per_count";
 
 export const NULL_TEXT = "—";
-export const NULL_TITLE = "NULL: 계산할 수 없음 (0과 다름)";
+export const NULL_TITLE = "NULL: cannot be calculated (not the same as 0)";
 
-/** API 는 금액·비율을 정밀도 손실 없이 문자열로 준다. 화면 표시만 여기서 바꾼다. */
+/** The API sends amounts and ratios as strings to keep full precision. Only the display format changes here. */
 export function formatValue(value: string | null, unit: Unit, currency: string | null): string {
   if (value === null || value === undefined) return NULL_TEXT;
   const n = Number(value);

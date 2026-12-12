@@ -1,7 +1,7 @@
--- 0003: STAGING 계층 — 최신 스냅샷 선택, 정규화, 해시, 사람 단위 병합, 결정적 매칭 결과.
--- 모든 테이블은 tenant_id 를 PK 앞에 둔다(테넌트 격리). transform 은 tenant 단위 삭제 후 재생성.
+-- 0003: STAGING layer: latest snapshot selection, normalization, hashing, person-level merging and deterministic match results.
+-- Every table puts tenant_id first in its PK (tenant isolation). transform deletes and rebuilds per tenant.
 
--- 텍스트 정규화: 공백 묶기 → 앞뒤 공백 제거 → 소문자, 빈 문자열은 NULL
+-- Text normalization: collapse whitespace → trim → lowercase; empty string becomes NULL
 CREATE OR REPLACE FUNCTION staging.norm_text(x text) RETURNS text
 LANGUAGE sql IMMUTABLE AS $$
     SELECT nullif(lower(btrim(regexp_replace(x, '\s+', ' ', 'g'))), '')
@@ -12,7 +12,7 @@ LANGUAGE sql IMMUTABLE AS $$
     SELECT CASE WHEN x IS NULL THEN NULL ELSE encode(sha256(convert_to(x, 'UTF8')), 'hex') END
 $$;
 
--- utm_medium/utm_source → 채널 (data_dictionary.md §5.2)
+-- utm_medium/utm_source → channel (data_dictionary.md §5.2)
 CREATE OR REPLACE FUNCTION staging.classify_channel(medium text, source text) RETURNS text
 LANGUAGE sql IMMUTABLE AS $$
     SELECT CASE
@@ -68,7 +68,7 @@ CREATE TABLE IF NOT EXISTS staging.ga4_daily (
 CREATE TABLE IF NOT EXISTS staging.contacts (
     tenant_id text NOT NULL, contact_id bigint NOT NULL, portal_id bigint NOT NULL,
     person_id text NOT NULL,
-    email_hash text,                        -- sha256(lower(trim(email))). 원문 이메일은 staging 에 두지 않음
+    email_hash text,                        -- sha256(lower(trim(email))). Raw emails are not kept in staging
     created_at timestamptz NOT NULL, lead_created_date_local date NOT NULL,
     lifecyclestage text, mql_at timestamptz, sql_at timestamptz,
     utm_source text, utm_medium text, utm_campaign_norm text,
@@ -97,7 +97,7 @@ CREATE TABLE IF NOT EXISTS staging.deals (
     PRIMARY KEY (tenant_id, deal_id)
 );
 
--- 참조 무결성 강제: 존재하는 contact/deal 만 연결 가능
+-- Referential integrity enforced: only existing contacts/deals can be linked
 CREATE TABLE IF NOT EXISTS staging.contact_deal_associations (
     tenant_id text NOT NULL, contact_id bigint NOT NULL, deal_id bigint NOT NULL,
     person_id text NOT NULL, association_type_id integer NOT NULL, association_label text,
@@ -113,7 +113,7 @@ CREATE TABLE IF NOT EXISTS staging.funnel_stage_events (
     PRIMARY KEY (tenant_id, entity_ref, stage)
 );
 
--- 매칭 증거. MVP 는 method 가 전부 deterministic (inferred 금지 → CHECK)
+-- Match evidence. In the MVP every method is deterministic (inferred is not allowed → CHECK)
 CREATE TABLE IF NOT EXISTS staging.identity_matches (
     tenant_id text NOT NULL, source_ref text NOT NULL, target_ref text NOT NULL,
     method text NOT NULL CHECK (method IN ('gclid_click_view','utm_campaign_name','utm_campaign_id',
@@ -125,7 +125,7 @@ CREATE TABLE IF NOT EXISTS staging.identity_matches (
     PRIMARY KEY (tenant_id, source_ref, target_ref, method)
 );
 
--- 귀속 결과 (contact / person / deal 3단계)
+-- Attribution results (three levels: contact / person / deal)
 CREATE TABLE IF NOT EXISTS staging.attribution (
     tenant_id text NOT NULL,
     entity_type text NOT NULL CHECK (entity_type IN ('contact','person','deal')),

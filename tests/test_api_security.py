@@ -1,4 +1,4 @@
-"""W7 보안: 인증·역할, tenant 누출, NULL·중복, 원문 PII/비밀값 로그 차단, 입력 검증, 감사 로그."""
+"""W7 security: auth and roles, tenant leaks, NULLs and duplicates, no raw PII or secrets in logs, input validation, audit log."""
 import logging
 import re
 
@@ -67,10 +67,10 @@ def test_tenant_cannot_be_chosen_by_parameter(client, conn):
 
 
 def test_no_cross_tenant_records(client):
-    # tenant1 전용 golden deal/contact 는 tenant2 토큰으로 보이지 않는다
+    # tenant1-only golden deals/contacts are invisible to a tenant2 token
     assert client.get("/api/v1/raw-records", params={"table": "hubspot_deals", "id": "80001"}, headers=H("dev-analyst-tenant2")).status_code == 404
     assert client.get("/api/v1/raw-records", params={"table": "hubspot_contacts", "id": "90001"}, headers=H("dev-analyst-tenant2")).status_code == 404
-    # 같은 contact_id(100001)가 두 tenant 에 있어도 각자 자기 것만
+    # Even with the same contact_id (100001) in both tenants, each sees only its own
     a = client.get("/api/v1/raw-records", params={"table": "hubspot_contacts", "id": "100001"}, headers=H("dev-analyst-tenant1")).json()
     b = client.get("/api/v1/raw-records", params={"table": "hubspot_contacts", "id": "100001"}, headers=H("dev-analyst-tenant2")).json()
     assert a["metadata"]["tenant_id"] == "tenant1" and b["metadata"]["tenant_id"] == "tenant2"
@@ -86,7 +86,7 @@ def test_null_stays_null_everywhere(client):
     assert wr["value"] is None
     csv_text = client.get("/api/v1/reports/export", params={"format": "csv", "period": "2026-08"}, headers=H("dev-analyst-tenant1")).text
     line = next(l for l in csv_text.splitlines() if ",win_rate," in l)
-    assert line.split(",")[2] == ""            # NULL → 빈 칸 (0 아님)
+    assert line.split(",")[2] == ""            # NULL → empty cell (not 0)
     md = client.get("/api/v1/reports/export", params={"format": "md", "period": "2026-08"}, headers=H("dev-analyst-tenant1")).text
     assert "| win_rate |  |" in md and "NULL = not computable" in md
 
@@ -107,7 +107,7 @@ def test_responses_never_contain_raw_pii_or_click_ids(client):
     for path in GET_PATHS:
         for t in ("dev-analyst-tenant1", "dev-analyst-tenant2"):
             r = client.get(path, headers=H(t))
-            # tenant1 전용 레코드 ID 를 tenant2 로 요청하면 404 가 맞다
+            # requesting a tenant1-only record ID as tenant2 should return 404
             assert r.status_code == 200 or (t.endswith("tenant2") and "raw-records" in path and r.status_code == 404), (path, t, r.status_code)
             m = PII.search(r.text)
             assert m is None, (path, m and m.group(0))

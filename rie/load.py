@@ -1,4 +1,4 @@
-"""Load fixture JSONL into RAW (idempotent upsert). 외부 API 호출 없음 — 로컬 파일만 읽는다."""
+"""Load fixture JSONL into RAW (idempotent upsert). No external API calls; reads local files only."""
 import json
 from pathlib import Path
 
@@ -30,7 +30,7 @@ def read_jsonl(path: Path):
 
 
 def insert_rows(conn, tenant: str, table: str, rows) -> int:
-    """raw 테이블에 멱등 삽입 (같은 스냅샷 PK 는 무시). 반환: 실제로 들어간 행 수."""
+    """Idempotent insert into a raw table (rows with the same snapshot PK are ignored). Returns the number of rows actually inserted."""
     cols = TABLES[table][1]
     sql = (f"INSERT INTO raw.{table} ({', '.join(cols)}) VALUES ({', '.join(['%s'] * len(cols))}) "
            "ON CONFLICT DO NOTHING")
@@ -64,7 +64,7 @@ def ensure_tenant(conn, tenant: str):
     live = not cfg.get("synthetic", True)
     refs = {"google_ads": "google_refresh_token", "ga4": "google_refresh_token", "hubspot": "hubspot_access_token"}
     for provider, ext, scope in conns:
-        # 실계정 tenant: secret 은 Keychain 참조 이름만 (값 아님), 상태 active. 합성 tenant: fixture_only
+        # Real-account tenant: secrets are Keychain reference names only (not values), status active. Synthetic tenant: fixture_only
         ref = f"keychain://rie-revenue-engine/{tenant}/{refs[provider]}" if live else None
         conn.execute(
             "INSERT INTO ops.connections (tenant_id, provider, external_account_id, secret_ref, scope, status) "
@@ -79,7 +79,7 @@ def load_tenant(conn, tenant: str, root: Path = FIXTURES) -> dict:
     d = root / tenant
     result = {}
     with conn.transaction():
-        set_tenant(conn, tenant)  # RLS: 이 트랜잭션은 이 tenant 행만 보고 쓸 수 있다
+        set_tenant(conn, tenant)  # RLS: this transaction can only see and write this tenant's rows
         ensure_tenant(conn, tenant)
         for table, (source, cols) in TABLES.items():
             rows = read_jsonl(d / f"{table}.jsonl")
@@ -101,7 +101,7 @@ def load_tenant(conn, tenant: str, root: Path = FIXTURES) -> dict:
 
 
 def load_fx(conn, path: Path) -> int:
-    """FX 는 tenant 공통 참조 데이터 (RLS 대상 아님)."""
+    """FX is reference data shared across tenants (not under RLS)."""
     n = 0
     with conn.cursor() as cur:
         for r in read_jsonl(path):

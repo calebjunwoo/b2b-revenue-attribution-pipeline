@@ -8,7 +8,7 @@ DELETE FROM mart.lead_funnel       WHERE tenant_id = current_setting('rie.tenant
 DELETE FROM mart.spend_daily       WHERE tenant_id = current_setting('rie.tenant_id');
 DELETE FROM mart.reporting_periods WHERE tenant_id = current_setting('rie.tenant_id');
 
--- 월 단위 보고 기간 (데이터 범위로 잘림 → is_partial)
+-- Monthly reporting periods (clipped to the data range → is_partial)
 INSERT INTO mart.reporting_periods (tenant_id, period_label, period_start, period_end, is_partial)
 SELECT current_setting('rie.tenant_id'), to_char(m, 'YYYY-MM'),
        greatest(m::date, current_setting('rie.data_start')::date),
@@ -51,7 +51,7 @@ JOIN ops.tenants t ON t.id = d.tenant_id
 JOIN staging.attribution a ON a.tenant_id = d.tenant_id AND a.entity_type = 'deal' AND a.entity_id = d.deal_id::text
 WHERE d.tenant_id = current_setting('rie.tenant_id');
 
--- 리드 코호트 퍼널. deal 은 연결된 모든 사람의 코호트에 나타날 수 있다(N:M) → 행 합계가 deal 수보다 클 수 있음.
+-- Lead cohort funnel. A deal can appear in the cohort of every linked person (N:M) → row totals can exceed the deal count.
 INSERT INTO mart.funnel_cohorts (tenant_id, cohort_month, channel, campaign_id, confidence_level, leads, mqls, sqls,
                                  opportunities, won_deals, won_revenue_base, base_currency)
 WITH grp AS (
@@ -79,7 +79,7 @@ SELECT current_setting('rie.tenant_id'), gl.lead_cohort_month, gl.g_channel, gl.
        (SELECT base_currency FROM ops.tenants WHERE id = current_setting('rie.tenant_id'))
 FROM gl LEFT JOIN gdd USING (lead_cohort_month, g_channel, g_campaign, confidence_level);
 
--- 매칭 커버리지
+-- Match coverage
 INSERT INTO mart.match_coverage (tenant_id, entity_type, metric, numerator, denominator, rate)
 WITH pc AS (
     SELECT p.person_id,
@@ -114,7 +114,7 @@ m AS (
 )
 SELECT current_setting('rie.tenant_id'), et, metric, num, den, round(num::numeric / nullif(den, 0), 4) FROM m;
 
--- 미매칭/보류 목록 (근거와 함께)
+-- Unmatched / held records (with the reason)
 INSERT INTO mart.unmatched_pool (tenant_id, entity_ref, reason, detail)
 SELECT tenant_id, 'person:' || person_id, reason, 'confidence=' || confidence_level
 FROM mart.lead_funnel WHERE tenant_id = current_setting('rie.tenant_id') AND status IN ('unknown','conflicted')

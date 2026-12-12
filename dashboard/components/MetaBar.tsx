@@ -1,7 +1,7 @@
 import type { Metadata } from "@/lib/types";
 import { short } from "@/lib/format";
 
-/** 모든 화면 상단: 숫자의 기준(date_basis), 원천, 통화, 타임존, 모델, 새로고침 시각, 경고. */
+/** Top of every page: the basis of the numbers (date_basis), sources, currency, time zone, model, refresh time and warnings. */
 export function MetaBar({ meta, extra }: { meta: Metadata; extra?: React.ReactNode }) {
   return (
     <section className="meta" aria-label="data basis">

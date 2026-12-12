@@ -2,11 +2,11 @@
 
     RIE_ENV=dev .venv/bin/uvicorn rie.api.app:app --port 8800
 
-- 인증: Authorization: Bearer <token> → principal(tenant, role). tenant 는 토큰에서만 결정된다.
-- 모든 DB 접근은 rie_app(RLS) + 요청 단위 트랜잭션 + set_config('rie.tenant_id').
-- 모든 응답: {"data": ..., "metadata": {date_basis, timezone, currency, source_systems, model, join_coverage,
-  last_refreshed_at, warnings, ...}}. 값이 NULL 이면 null (0 과 다름). 금액·비율은 정밀도를 지키려고 문자열.
-- 로그는 redact 필터를 거친다(토큰·이메일·클릭 ID 원문 금지).
+- Auth: Authorization: Bearer <token> → principal(tenant, role). The tenant comes only from the token.
+- Every DB access uses rie_app (RLS), a per-request transaction and set_config('rie.tenant_id').
+- Every response: {"data": ..., "metadata": {date_basis, timezone, currency, source_systems, model, join_coverage,
+  last_refreshed_at, warnings, ...}}. A NULL value is null (not 0). Amounts and ratios are strings to keep precision.
+- Logs go through the redact filter (no raw tokens, emails or click IDs).
 """
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ SYNTHETIC_WARNING = "synthetic_fixture_data_not_real_performance"
 async def access_log(request: Request, call_next):
     t0 = time.perf_counter()
     resp = await call_next(request)
-    # 경로와 쿼리만 기록 (헤더·본문 기록 안 함). redact 필터가 한 번 더 지운다.
+    # Log only the path and query (no headers or body). The redact filter scrubs again.
     log.info("%s %s?%s -> %s %.0fms", request.method, request.url.path, redact.redact(unquote_plus(request.url.query)),
              resp.status_code, (time.perf_counter() - t0) * 1000)
     resp.headers["Cache-Control"] = "no-store"
@@ -166,7 +166,7 @@ def health_connections(ctx=Depends(db_for("viewer"))):
 
 @app.post("/api/v1/sync-runs", status_code=202)
 def post_sync_run(ctx=Depends(db_for("admin"))):
-    """관리자만. MVP: 실제 API 재수집이 아니라 raw → mart 재계산만 실행(외부 호출 없음)."""
+    """Admins only. MVP: recomputes raw → mart only, not a real API re-fetch (no external calls)."""
     cur, p = ctx
     from rie.transform import STEPS
     from rie.config import SQL_DIR
@@ -240,7 +240,7 @@ RAW_TABLES = {"hubspot_contacts", "hubspot_deals", "ads_campaign_daily", "ga4_re
 
 @app.get("/api/v1/raw-records")
 def raw_records(table: str, id: str = Query(..., max_length=200), ctx=Depends(db_for("analyst"))):
-    """drilldown 의 raw_table/raw_id → 원본 스냅샷 (PII 마스킹). analyst 이상, 감사 로그 기록."""
+    """Drilldown raw_table/raw_id → the source snapshot (PII masked). Analyst or above; written to the audit log."""
     cur, p = ctx
     if table not in RAW_TABLES:
         raise HTTPException(404, "unknown raw table")
@@ -414,7 +414,7 @@ def data_quality(ctx=Depends(db_for("viewer"))):
 
 def _csv_cell(v):
     s = "" if v is None else str(jsonable(v) if not isinstance(v, list) else ";".join(map(str, v)))
-    return "'" + s if s[:1] in ("=", "+", "-", "@", "\t", "\r") else s  # CSV/수식 주입 방지
+    return "'" + s if s[:1] in ("=", "+", "-", "@", "\t", "\r") else s  # prevent CSV/formula injection
 
 
 @app.get("/api/v1/reports/export")
@@ -452,5 +452,5 @@ def export(format: str = Query("csv", pattern="^(csv|md)$"), period: str | None 
 
 @app.exception_handler(Exception)
 async def unhandled(request: Request, exc: Exception):
-    log.error("unhandled %s on %s", type(exc).__name__, request.url.path)  # 메시지·스택은 응답에 노출하지 않음
+    log.error("unhandled %s on %s", type(exc).__name__, request.url.path)  # never expose the message or stack in the response
     return JSONResponse({"detail": "internal error"}, status_code=500)

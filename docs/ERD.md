@@ -1,8 +1,8 @@
-# ERD — Revenue Intelligence Engine (W2 스키마)
+# ERD — Revenue Intelligence Engine (W2 schema)
 
-모든 업무 테이블은 `tenant_id` 를 PK 첫 컬럼으로 가진다. raw 는 스냅샷 키(수집 시각 등)를 PK 에 포함하고,
-staging 은 소스 ID 당 1행이며 contact↔deal association 은 FK 로 참조 무결성을 강제한다.
-`raw.fx_rates` / `staging.fx_rates` 는 tenant 공통 참조 데이터.
+Every business table has `tenant_id` as the first PK column. Raw tables include a snapshot key (such as fetch time) in the PK,
+staging has one row per source ID, and contact↔deal associations enforce referential integrity through FKs.
+`raw.fx_rates` / `staging.fx_rates` are reference data shared across tenants.
 
 ```mermaid
 erDiagram
@@ -254,5 +254,5 @@ erDiagram
     }
 ```
 
-계층별 데이터 흐름: `rie/load.py`(fixture → raw, `ON CONFLICT DO NOTHING`) → `sql/10_staging.sql` → `sql/20_matching.sql`
-→ `sql/30_mart.sql` → `sql/40_kpis.sql` → `sql/50_quality.sql`. 변환은 tenant 단위로 한 트랜잭션 안에서 지우고 다시 만든다.
+Data flow by layer: `rie/load.py` (fixture → raw, `ON CONFLICT DO NOTHING`) → `sql/10_staging.sql` → `sql/20_matching.sql`
+→ `sql/30_mart.sql` → `sql/40_kpis.sql` → `sql/50_quality.sql`. Transforms delete and rebuild per tenant in a single transaction.

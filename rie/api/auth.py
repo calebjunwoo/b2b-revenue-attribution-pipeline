@@ -1,8 +1,8 @@
-"""Bearer 토큰 → principal(사용자, tenant, 역할).
+"""Bearer token → principal (user, tenant, role).
 
-- 토큰 원문은 저장하지 않고 sha256 만 비교한다.
-- 개발(RIE_ENV != production): 합성 tenant 용 dev 토큰 허용. 운영: RIE_API_TOKENS_FILE(JSON: sha256 → principal)만.
-- tenant 는 토큰에서만 정해진다. 요청 파라미터로 tenant 를 고를 수 없다.
+- Raw tokens are never stored; only sha256 hashes are compared.
+- Development (RIE_ENV != production): dev tokens for the synthetic tenants are allowed. Production: only RIE_API_TOKENS_FILE (JSON: sha256 → principal).
+- The tenant comes only from the token. A request parameter cannot choose the tenant.
 """
 import hashlib
 import hmac

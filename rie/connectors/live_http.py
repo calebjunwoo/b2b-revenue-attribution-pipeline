@@ -1,12 +1,12 @@
-"""Live HTTP transport — 실계정 읽기 전용. 기본 비활성.
+"""Live HTTP transport for read-only access to real accounts. Disabled by default.
 
-켜는 조건 (둘 다):
-  1. 환경 변수 RIE_ENABLE_LIVE_HTTP=1
-  2. 요청이 아래 READ_ONLY_ENDPOINTS 허용 목록(메서드 + URL 패턴)에 맞음
-그 밖의 요청은 네트워크에 닿기 전에 거부한다. 이 저장소에서 외부 네트워크 라이브러리를 import 하는 곳은 이 파일뿐이다
-(tests/test_safety.py 가 강제).
+Enabled only when both hold:
+  1. The environment variable RIE_ENABLE_LIVE_HTTP=1
+  2. The request matches the READ_ONLY_ENDPOINTS allowlist below (method + URL pattern)
+Any other request is refused before it reaches the network. This is the only file in the repository that imports an external network library
+(enforced by tests/test_safety.py).
 
-인증 헤더는 어댑터가 아니라 이 transport 가 Keychain 의 비밀값으로 붙인다 → 비밀값이 Request 객체·로그에 남지 않는다.
+Auth headers are added by this transport from Keychain secrets, not by the adapters → secrets never appear in Request objects or logs.
 """
 from __future__ import annotations
 
@@ -35,7 +35,7 @@ READ_ONLY_ENDPOINTS = [
     ("POST", re.compile(r"^https://api\.hubapi\.com/crm/v4/associations/deals/contacts/batch/read$")),
 ]
 GAQL_READ = re.compile(r"^\s*SELECT\s", re.I)
-# 2026-11-23 확인: HubSpot search 는 계정당 초당 5회, associations 는 10초당 100회(Free/Starter) → 초당 4회
+# Checked 2026-11-23: HubSpot search allows 5 requests/second per account, associations 100 per 10 seconds (Free/Starter) → 4 per second
 MIN_INTERVAL = {"api.hubapi.com": 0.25, "googleads.googleapis.com": 0.0, "analyticsdata.googleapis.com": 0.0}
 
 
@@ -64,7 +64,7 @@ def _urlopen(opener, method, url, body: bytes | None, headers: dict, timeout) ->
 
 
 def oauth_token_request(form: dict, opener=urllib.request.urlopen, timeout=30) -> dict:
-    """Google OAuth 토큰 엔드포인트 (인증 스크립트·access token 갱신 전용). 응답 본문은 로그에 남기지 않는다."""
+    """Google OAuth token endpoint (only for the auth script and access token refresh). Response bodies are never logged."""
     resp = _urlopen(opener, "POST", GOOGLE_TOKEN_URL, urllib.parse.urlencode(form).encode(),
                     {"Content-Type": "application/x-www-form-urlencoded"}, timeout)
     if resp.status != 200:
@@ -75,7 +75,7 @@ def oauth_token_request(form: dict, opener=urllib.request.urlopen, timeout=30) -
 
 @dataclass
 class GoogleAuth:
-    """Keychain 의 client_id / client_secret / refresh_token 으로 access token 을 받아 캐시."""
+    """Gets an access token from the Keychain's client_id / client_secret / refresh_token and caches it."""
     secrets: "object"  # rie.auth.keychain.SecretStore
     tenant: str
     login_customer_id: str | None = None
@@ -95,8 +95,8 @@ class GoogleAuth:
 
     def headers(self, host: str) -> dict:
         h = {"Authorization": f"Bearer {self.access_token()}"}
-        # developer token 은 2026-09-09 종료(보내도 무시됨) → 보내지 않는다. 접근 수준은 OAuth 클라이언트의 Cloud 프로젝트에 붙는다.
-        # login-customer-id 는 MCC(관리자 계정)를 거칠 때만 필요.
+        # Developer tokens ended on 2026-09-09 (ignored if sent) → not sent. The access level attaches to the OAuth client's Cloud project.
+        # login-customer-id is only needed when going through an MCC (manager account).
         if host == "googleads.googleapis.com" and self.login_customer_id:
             h["login-customer-id"] = self.login_customer_id
         return h
@@ -155,5 +155,5 @@ class LiveHttpTransport:
         if resp.headers["Date"] and not resp.headers["Date"][:4].isdigit():  # RFC 1123 → ISO
             from email.utils import parsedate_to_datetime
             resp.headers["Date"] = parsedate_to_datetime(resp.headers["Date"]).strftime("%Y-%m-%dT%H:%M:%S.000Z")
-        log.info("live %s %s -> %s", req.method, u.path, resp.status)  # 경로와 상태만
+        log.info("live %s %s -> %s", req.method, u.path, resp.status)  # path and status only
         return resp

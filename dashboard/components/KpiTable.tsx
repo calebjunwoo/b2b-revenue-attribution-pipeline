@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Kpi } from "@/lib/types";
 import { formatValue, NULL_TITLE } from "@/lib/format";
 
-/** 20개 KPI. data-value 에 API 원본 문자열을 그대로 두어 SQL·API·UI 일치 테스트가 비교한다. */
+/** The 20 KPIs. data-value keeps the raw API string so the SQL = API = UI test can compare it. */
 export function KpiTable({ kpis, period }: { kpis: Kpi[]; period: string }) {
   return (
     <div className="scroll">

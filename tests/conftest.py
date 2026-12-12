@@ -18,7 +18,7 @@ def reset_schemas(admin):
     db = admin.execute("SELECT current_database()").fetchone()[0]
     if db not in ALLOWED_DBS:
         pytest.exit(f"refusing to reset schemas in database {db!r}", returncode=2)
-    # 이 프로젝트 전용 DB 의 프로젝트 스키마만 초기화 (합성 데이터만 존재)
+    # Reset only this project's schemas in its dedicated database (synthetic data only)
     with admin.transaction():
         admin.execute("DROP SCHEMA IF EXISTS mart, staging, raw, ops CASCADE")
     apply_migrations(admin)
@@ -32,7 +32,7 @@ def load_and_build_from_fixtures(app):
 
 @pytest.fixture(scope="session")
 def conn():
-    """관리자(소유자) 연결: 초기화·마이그레이션·여러 tenant 를 가로지르는 검사 전용."""
+    """Admin (owner) connection: only for setup, migrations and checks across tenants."""
     c = psycopg.connect(admin_database_url(), autocommit=True)
     reset_schemas(c)
     yield c
@@ -41,7 +41,7 @@ def conn():
 
 @pytest.fixture(scope="session")
 def app(conn):
-    """앱 연결(rie_app, RLS 적용). 적재·변환은 모두 이 연결로 한다."""
+    """App connection (rie_app, RLS applied). All loading and transforms use it."""
     a = connect(autocommit=True)
     load_and_build_from_fixtures(a)
     yield a

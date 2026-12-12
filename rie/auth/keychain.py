@@ -1,7 +1,7 @@
-"""macOS Keychain 저장소 (python keyring → Security framework, 명령줄 인자로 비밀값을 넘기지 않음).
+"""macOS Keychain store (python keyring → Security framework; secrets are never passed as command-line arguments).
 
-서비스 이름 'rie-revenue-engine', 계정 이름 '<tenant>/<secret name>'.
-값은 절대 출력하지 않는다. 확인용으로는 sha256 앞 8자리 지문만 보여 준다.
+Service name 'rie-revenue-engine', account name '<tenant>/<secret name>'.
+Values are never printed. For checking, only the first 8 characters of the sha256 fingerprint are shown.
 """
 from __future__ import annotations
 
@@ -11,10 +11,10 @@ import keyring
 
 SERVICE = "rie-revenue-engine"
 SECRET_NAMES = {
-    "google_client_id": "Google OAuth 클라이언트 ID (데스크톱 앱)",
-    "google_client_secret": "Google OAuth 클라이언트 보안 비밀",
-    "google_refresh_token": "Google refresh token (동의 후 자동 저장)",
-    "hubspot_access_token": "HubSpot service key (읽기 전용 scope, pat-... 형식)",
+    "google_client_id": "Google OAuth client ID (desktop app)",
+    "google_client_secret": "Google OAuth client secret",
+    "google_refresh_token": "Google refresh token (saved automatically after consent)",
+    "hubspot_access_token": "HubSpot service key (read-only scopes, pat-... format)",
 }
 
 

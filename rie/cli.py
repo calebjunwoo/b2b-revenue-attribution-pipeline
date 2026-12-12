@@ -1,5 +1,5 @@
-"""python -m rie.cli all        # migrate + load + transform (tenant1, tenant2) + KPI 보고서
-python -m rie.cli report     # reports/kpi_results_tenant1.md 다시 쓰기"""
+"""python -m rie.cli all        # migrate + load + transform (tenant1, tenant2) + KPI report
+python -m rie.cli report     # rewrite reports/kpi_results_tenant1.md"""
 import sys
 
 from rie.config import ROOT
@@ -15,9 +15,9 @@ TENANT_LIST = ["tenant1", "tenant2"]
 def main(argv=None):
     cmd = (argv or sys.argv[1:] or ["all"])[0]
     if cmd in ("all", "migrate"):
-        with connect_admin() as admin:  # 스키마 변경만 소유자 연결로
+        with connect_admin() as admin:  # only schema changes use the owner connection
             print("migrations applied:", apply_migrations(admin) or "none (up to date)")
-    with connect() as conn:  # 나머지는 rie_app (RLS 적용)
+    with connect() as conn:  # everything else uses rie_app (RLS applied)
         if cmd in ("all", "load"):
             for t in TENANT_LIST:
                 print(t, "rows inserted:", load_tenant(conn, t))

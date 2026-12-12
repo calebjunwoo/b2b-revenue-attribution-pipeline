@@ -1,13 +1,13 @@
-"""실계정 연결 준비 — 사용자가 직접 실행하는 스크립트. (CI 에서는 실행하지 않는다)
+"""Real-account connection setup, run by the user. (CI never runs it.)
 
-    .venv/bin/python -m rie.auth.setup init-tenant --tenant live1   # 계정 ID 등 비밀 아닌 설정 → config/tenants.local.json
-    .venv/bin/python -m rie.auth.setup google --tenant live1        # Google OAuth 동의 (Ads + GA4 읽기)
-    .venv/bin/python -m rie.auth.setup hubspot --tenant live1       # HubSpot 액세스 토큰 등록
-    .venv/bin/python -m rie.auth.setup status --tenant live1        # 무엇이 저장됐는지 (값은 안 보여 줌)
-    .venv/bin/python -m rie.auth.setup remove --tenant live1        # Keychain 에서 삭제
+    .venv/bin/python -m rie.auth.setup init-tenant --tenant live1   # non-secret settings such as account IDs → config/tenants.local.json
+    .venv/bin/python -m rie.auth.setup google --tenant live1        # Google OAuth consent (Ads + GA4 read)
+    .venv/bin/python -m rie.auth.setup hubspot --tenant live1       # register the HubSpot access token
+    .venv/bin/python -m rie.auth.setup status --tenant live1        # what is stored (values are never shown)
+    .venv/bin/python -m rie.auth.setup remove --tenant live1        # delete from the Keychain
 
-- 비밀값은 getpass 로 입력받아(화면에 안 보임) Keychain 에만 저장. 파일·로그·화면에 출력하지 않는다.
-- Google 동의는 PKCE + loopback(127.0.0.1) 리디렉션 + state 확인. 받은 access token 은 버리고 refresh token 만 저장.
+- Secrets are read with getpass (hidden) and stored only in the Keychain. They are never written to files, logs or the screen.
+- Google consent uses PKCE, a loopback (127.0.0.1) redirect and a state check. The access token received is discarded; only the refresh token is stored.
 """
 from __future__ import annotations
 
@@ -28,8 +28,8 @@ from rie.auth.keychain import SECRET_NAMES, SecretStore
 from rie.config import ROOT
 
 AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
-# 최소 권한: GA4 는 읽기 전용 scope. Google Ads 는 읽기 전용 scope 가 없어 adwords scope 가 유일
-# (2026-11-23 확인) → 계정 사용자 권한을 '읽기 전용'으로 주고, 코드는 SELECT 검색만 허용(live_http.py).
+# Least privilege: GA4 uses the read-only scope. Google Ads has no read-only scope, so adwords is the only one
+# (checked 2026-11-23) → give the account user 'Read only' access, and the code allows only SELECT searches (live_http.py).
 GOOGLE_SCOPES = ["https://www.googleapis.com/auth/adwords", "https://www.googleapis.com/auth/analytics.readonly"]
 HUBSPOT_SCOPES = ["crm.objects.contacts.read", "crm.objects.deals.read", "crm.schemas.contacts.read", "crm.schemas.deals.read"]
 LOCAL_CONFIG = ROOT / "config" / "tenants.local.json"
@@ -59,9 +59,9 @@ class _Callback(http.server.BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.end_headers()
-        self.wfile.write("<p>동의가 처리되었습니다. 이 창을 닫고 터미널로 돌아가세요.</p>".encode())
+        self.wfile.write("<p>Consent received. You can close this window and return to the terminal.</p>".encode())
 
-    def log_message(self, *a):  # 쿼리(인가 코드)를 콘솔에 남기지 않음
+    def log_message(self, *a):  # keep the query (authorization code) out of the console
         pass
 
 
@@ -88,20 +88,20 @@ def exchange_code(store: SecretStore, tenant, client_id, client_secret, code, ve
     fps = {"google_client_id": store.set(tenant, "google_client_id", client_id),
            "google_client_secret": store.set(tenant, "google_client_secret", client_secret),
            "google_refresh_token": store.set(tenant, "google_refresh_token", data["refresh_token"])}
-    return fps  # access token 은 저장하지 않고 버린다
+    return fps  # the access token is discarded, not stored
 
 
 def cmd_google(store, tenant, inp=input, secret_inp=getpass.getpass, open_browser=webbrowser.open, out=print):
-    out("Google OAuth 클라이언트(유형: 데스크톱 앱) 정보를 입력하세요. 보안 비밀은 화면에 표시되지 않습니다.")
-    client_id = inp("클라이언트 ID: ").strip()
-    client_secret = secret_inp("클라이언트 보안 비밀 (입력 숨김): ").strip()
+    out("Enter the Google OAuth client (type: desktop app). The secret is not shown on screen.")
+    client_id = inp("Client ID: ").strip()
+    client_secret = secret_inp("Client secret (hidden): ").strip()
     verifier, challenge = pkce_pair()
     state = secrets.token_urlsafe(24)
     srv = wait_for_code()
     redirect_uri = f"http://127.0.0.1:{srv.server_address[1]}/callback"
     url = build_auth_url(client_id, redirect_uri, state, challenge)
-    out("브라우저에서 Google 동의 화면을 엽니다. 요청 권한: Google Ads, Google Analytics 읽기 전용.")
-    out("자동으로 열리지 않으면 이 주소를 직접 여세요 (비밀값 없음):\n" + url)
+    out("Opening the Google consent screen in your browser. Requested access: Google Ads and Google Analytics, read-only.")
+    out("If it does not open, open this address yourself (it contains no secrets):\n" + url)
     open_browser(url)
     t = threading.Thread(target=srv.handle_request, daemon=True)
     t.start()
@@ -109,51 +109,51 @@ def cmd_google(store, tenant, inp=input, secret_inp=getpass.getpass, open_browse
     srv.server_close()
     res = _Callback.result
     if not res:
-        raise SystemExit("시간 안에 동의가 끝나지 않았습니다. 다시 실행하세요.")
+        raise SystemExit("Consent did not finish in time. Run it again.")
     if not secrets.compare_digest(res.get("state", ""), state):
-        raise SystemExit("state 불일치 — 중단합니다 (다른 요청이 섞였을 수 있음).")
+        raise SystemExit("state mismatch — stopping (another request may have mixed in).")
     if "error" in res:
-        raise SystemExit(f"동의 거부/오류: {res['error']}")
+        raise SystemExit(f"Consent refused or failed: {res['error']}")
     fps = exchange_code(store, tenant, client_id, client_secret, res["code"], verifier, redirect_uri)
-    out("Keychain 에 저장됨: " + ", ".join(f"{k} (fp {v})" for k, v in fps.items()))
-    out("Google Ads developer token 은 2026-09-09 에 종료되어 필요 없습니다. 운영 계정을 읽으려면 이 Cloud 프로젝트가 "
-        "Explorer 이상 접근 수준이어야 합니다 (docs/connect-real-accounts.md 3-1).")
+    out("Saved to the Keychain: " + ", ".join(f"{k} (fp {v})" for k, v in fps.items()))
+    out("Google Ads developer tokens ended on 2026-09-09 and are not needed. To read production accounts this Cloud project "
+        "needs Explorer access or higher (docs/connect-real-accounts.md 3-1).")
 
 
 def cmd_hubspot(store, tenant, secret_inp=getpass.getpass, out=print):
-    out("HubSpot service key(Development > Keys > Service keys)를 붙여 넣으세요 (입력 숨김). 필요한 scope: " + ", ".join(HUBSPOT_SCOPES))
-    out("기존 legacy private app 토큰도 같은 방식으로 쓸 수 있습니다.")
-    out("쓰기(.write) scope 가 있는 토큰은 쓰지 마세요.")
-    tok = secret_inp("HubSpot 액세스 토큰: ").strip()
+    out("Paste the HubSpot service key (Development > Keys > Service keys); input is hidden. Required scopes: " + ", ".join(HUBSPOT_SCOPES))
+    out("An existing legacy private app token works the same way.")
+    out("Do not use a token with write (.write) scopes.")
+    tok = secret_inp("HubSpot access token: ").strip()
     if not tok:
-        raise SystemExit("빈 값 — 저장하지 않음")
-    out(f"Keychain 에 저장됨: hubspot_access_token (fp {store.set(tenant, 'hubspot_access_token', tok)})")
+        raise SystemExit("Empty value — nothing saved")
+    out(f"Saved to the Keychain: hubspot_access_token (fp {store.set(tenant, 'hubspot_access_token', tok)})")
 
 
 def cmd_init_tenant(tenant, inp=input, out=print, path=LOCAL_CONFIG):
     if tenant in ("tenant1", "tenant2"):
-        raise SystemExit("tenant1/tenant2 는 합성 데이터용 이름입니다. 다른 이름(예: live1)을 쓰세요.")
-    out("비밀이 아닌 계정 설정만 묻습니다. 결과는 config/tenants.local.json (git 제외)에 저장됩니다.")
+        raise SystemExit("tenant1/tenant2 are reserved for synthetic data. Use another name (for example live1).")
+    out("Only non-secret account settings are asked. They are saved to config/tenants.local.json (git-ignored).")
     digits = lambda s: "".join(ch for ch in s if ch.isdigit())
     cfg = {
-        "name": inp("회사/표시 이름: ").strip() or tenant,
-        "base_currency": (inp("보고 기준 통화 (예: AUD): ").strip() or "AUD").upper(),
-        "reporting_timezone": inp("보고 타임존 (예: Australia/Melbourne): ").strip() or "Australia/Melbourne",
-        "ga4_property_id": digits(inp("GA4 property ID (숫자): ")),
+        "name": inp("Company / display name: ").strip() or tenant,
+        "base_currency": (inp("Reporting currency (e.g. AUD): ").strip() or "AUD").upper(),
+        "reporting_timezone": inp("Reporting time zone (e.g. Australia/Melbourne): ").strip() or "Australia/Melbourne",
+        "ga4_property_id": digits(inp("GA4 property ID (digits): ")),
         "portal_id": int(digits(inp("HubSpot portal(hub) ID: ")) or 0),
-        "login_customer_id": digits(inp("Google Ads 관리자(MCC) 계정 ID — MCC 를 거치지 않으면 Enter: ")) or None,
+        "login_customer_id": digits(inp("Google Ads manager (MCC) account ID — press Enter if you do not go through an MCC: ")) or None,
         "ads_accounts": [],
     }
-    for cid in [digits(x) for x in inp("Google Ads 고객 ID (쉼표로 여러 개, 하이픈 무관): ").split(",") if digits(x)]:
-        cfg["ads_accounts"].append({"id": cid, "currency": (inp(f"  {cid} 계정 통화: ").strip() or cfg["base_currency"]).upper(),
-                                    "timezone": inp(f"  {cid} 계정 타임존: ").strip() or cfg["reporting_timezone"], "campaigns": []})
+    for cid in [digits(x) for x in inp("Google Ads customer IDs (comma-separated, dashes optional): ").split(",") if digits(x)]:
+        cfg["ads_accounts"].append({"id": cid, "currency": (inp(f"  {cid} account currency: ").strip() or cfg["base_currency"]).upper(),
+                                    "timezone": inp(f"  {cid} account time zone: ").strip() or cfg["reporting_timezone"], "campaigns": []})
     from zoneinfo import ZoneInfo
     ZoneInfo(cfg["reporting_timezone"])
     data = json.loads(path.read_text()) if path.exists() else {}
     data[tenant] = cfg
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    out(f"저장됨: {path} (tenant {tenant})")
+    out(f"Saved: {path} (tenant {tenant})")
 
 
 def main(argv=None, store=None):

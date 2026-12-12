@@ -20,7 +20,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
         <a href={exportUrl("md", p.period_label)}>Export Markdown</a>
       </div>
       <KpiTable kpis={ov.data.kpis} period={p.period_label} />
-      <p className="small muted">값을 누르면 계산에 쓰인 행과 원본 레코드까지 볼 수 있습니다. — 는 NULL(계산 불가)이며 0이 아닙니다.</p>
+      <p className="small muted">Click a value to see the rows behind it, down to the source record. — means NULL (cannot be calculated), not 0.</p>
     </>
   );
 }

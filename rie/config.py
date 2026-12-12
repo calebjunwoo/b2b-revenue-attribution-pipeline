@@ -9,12 +9,12 @@ APP_ROLE = "rie_app"
 
 
 def database_url() -> str:
-    """앱 연결 (rie_app, RLS 적용). 적재·변환·커넥터는 항상 이 연결을 쓴다."""
+    """App connection (rie_app, RLS applied). Load, transform and connectors always use it."""
     return os.environ.get("RIE_DATABASE_URL", f"postgresql://{APP_ROLE}@/revenue_engine")
 
 
 def admin_database_url() -> str:
-    """소유자 연결. 마이그레이션과 테스트 초기화에만 사용."""
+    """Owner connection. Used only for migrations and test setup."""
     return os.environ.get("RIE_ADMIN_DATABASE_URL", "postgresql:///revenue_engine")
 
 

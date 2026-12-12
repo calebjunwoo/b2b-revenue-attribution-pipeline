@@ -1,4 +1,4 @@
-"""W3~W4 커넥터 단위 테스트: 전송 비활성, 재시도/backoff 한도, pagination, 응답 계약."""
+"""W3–W4 connector unit tests: transport disabled, retry/backoff limits, pagination, response contracts."""
 import json
 
 import pytest
@@ -48,7 +48,7 @@ def test_retry_honours_retry_after_then_succeeds():
     a = GA4Adapter("tenant1", "300000001", t, DATA_START, DATA_START, Credentials("x"), retry=RetryPolicy(sleep=sleeps))
     rows = _drain(a)
     assert len(rows["ga4_reports"]) == 9
-    # 9행 = fake 페이지 4행씩 3페이지 + 429 재시도 2회 = 요청 5회
+    # 9 rows = 3 fake pages of 4 rows + 2 retries after 429 = 5 requests
     assert sleeps == [7.0, 7.0] and a.stats.http_429 == 2 and a.stats.requests == 5
 
 

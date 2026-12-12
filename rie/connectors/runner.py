@@ -1,9 +1,9 @@
 """Run one adapter for one tenant: resume cursor → commit unit by unit → record ops.sync_runs.
 
-- 각 Unit(페이지)은 자기 트랜잭션에서 raw 삽입 + sync_runs.cursor 갱신을 함께 커밋한다.
-  → 중간에 실패해도 커밋된 페이지까지는 남고, 다음 실행은 그 커서에서 이어 간다.
-- 실패(재시도 한도 초과, 권한 오류, 전송 비활성 등)는 status='failed', error_code 로 기록하고 예외를 다시 던지지 않는다.
-- 앱 연결(rie_app)과 RLS tenant 설정 안에서만 쓴다.
+- Each Unit (page) commits its raw inserts and the sync_runs.cursor update together in its own transaction.
+  → after a mid-run failure the committed pages remain, and the next run continues from that cursor.
+- Failures (retry limit exceeded, permission errors, transport disabled, etc.) are recorded as status='failed' with an error_code, and the exception is not re-raised.
+- Used only inside the app connection (rie_app) with the RLS tenant set.
 """
 from __future__ import annotations
 
@@ -54,7 +54,7 @@ def _error_code(e):
 
 
 def run_sync(conn, tenant, adapter, window_start=None, window_end=None, max_units=None) -> SyncResult:
-    """max_units: 이 실행에서 커밋할 최대 페이지 수 (smoke test 용). 넘으면 커서를 완료 처리하지 않고 멈춤 → 다음 실행이 이어 감."""
+    """max_units: the most pages to commit in this run (for smoke tests). Past that, stop without completing the cursor → the next run continues."""
     prev = last_cursor(conn, tenant, adapter.source)
     with conn.transaction():
         set_tenant(conn, tenant)

@@ -1,5 +1,5 @@
-"""실계정 준비: live transport 는 기본 비활성·허용 목록만·비밀값 비노출, 인증 스크립트는 Keychain 에만 저장.
-실제 네트워크·실제 Keychain 은 쓰지 않는다(urlopen 대역, 메모리 keyring)."""
+"""Real-account readiness: the live transport is off by default, allowlist-only and never exposes secrets; the auth script stores only in the Keychain.
+No real network or real Keychain is used (a urlopen stand-in and an in-memory keyring)."""
 import io
 import json
 import logging
@@ -59,7 +59,7 @@ class FakeResp(io.BytesIO):
 
 
 class Opener:
-    """urllib.request.urlopen 대역. 실제 네트워크 없음."""
+    """Stand-in for urllib.request.urlopen. No real network."""
 
     def __init__(self, status=200, body='{"results": []}', headers=None):
         self.calls, self.status, self.body = [], status, body
@@ -89,7 +89,7 @@ def test_live_transport_off_by_default(store, monkeypatch):
     monkeypatch.delenv(ENABLE_ENV, raising=False)
     with pytest.raises(TransportDisabled):
         LiveHttpTransport(hubspot=HubSpotAuth(store, "live1"))
-    monkeypatch.setenv(ENABLE_ENV, "true")  # 정확히 "1" 만 허용
+    monkeypatch.setenv(ENABLE_ENV, "true")  # only exactly "1" is accepted
     with pytest.raises(TransportDisabled):
         LiveHttpTransport(hubspot=HubSpotAuth(store, "live1"))
 
@@ -145,7 +145,7 @@ def test_hubspot_throttle_and_http_errors_become_responses(store, monkeypatch):
     req = Request("POST", "https://api.hubapi.com/crm/v3/objects/contacts/search", body={"limit": 1})
     r1, r2 = t.send(req), t.send(req)
     assert r1.status == 429 and r1.headers["Retry-After"] == "2"
-    assert sleeps == [0.25]  # 초당 5회 한도 아래로
+    assert sleeps == [0.25]  # stays under the 5-per-second limit
     h = {k.lower(): v for k, v in opener.calls[0].header_items()}
     assert h["authorization"] == f"Bearer {SECRETS['hubspot_access_token']}"
 

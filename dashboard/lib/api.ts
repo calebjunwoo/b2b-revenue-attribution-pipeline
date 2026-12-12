@@ -2,14 +2,14 @@ import "server-only";
 import { notFound } from "next/navigation";
 import type { Envelope } from "./types";
 
-// 서버에서만 실행된다. 토큰은 브라우저로 보내지 않는다(NEXT_PUBLIC_ 아님).
+// Runs on the server only. The token is never sent to the browser (not NEXT_PUBLIC_).
 const API = process.env.RIE_API_URL ?? "http://127.0.0.1:8800";
 
 function token(): string {
   const t = process.env.RIE_DASHBOARD_TOKEN;
   if (t) return t;
   if (process.env.NODE_ENV === "production") throw new Error("RIE_DASHBOARD_TOKEN is required in production");
-  return "dev-analyst-tenant1"; // 합성 데이터 전용 개발 토큰
+  return "dev-analyst-tenant1"; // development token for synthetic data only
 }
 
 export class ApiError extends Error {

@@ -1,4 +1,4 @@
-"""MVP 금지사항: 외부 전송/계정 변경 경로가 코드에 없다."""
+"""MVP prohibitions: the code has no path that sends data out or changes accounts."""
 import re
 
 from rie.config import ROOT
@@ -6,7 +6,7 @@ from rie.config import ROOT
 NETWORK = re.compile(r"^\s*(import|from)\s+(requests|httpx|urllib\.request|http\.client|socket|aiohttp|google\.ads|googleapiclient|hubspot)\b", re.M)
 
 
-NETWORK_ALLOWED = {"rie/connectors/live_http.py"}  # 기본 비활성 + 읽기 전용 허용 목록
+NETWORK_ALLOWED = {"rie/connectors/live_http.py"}  # off by default + read-only allowlist
 
 
 def test_network_clients_only_in_guarded_live_transport():
@@ -18,7 +18,7 @@ def test_network_clients_only_in_guarded_live_transport():
 
 def test_no_secret_values_committed():
     pat = re.compile(r"(ya29\.[A-Za-z0-9_-]{20,}|1//0[A-Za-z0-9_-]{20,}|GOCSPX-[A-Za-z0-9_-]{20,}|pat-(na|eu)1-[0-9a-f]{8}-[0-9a-f]{4}-)")
-    # tests/ 와 docs/test_log.txt(테스트 ID 에 일부러 만든 가짜 토큰 문자열이 있음)는 제외
+    # excludes tests/ and docs/test_log.txt (test IDs contain deliberately fake token strings)
     files = [p for p in ROOT.rglob("*") if p.is_file() and not any(x in p.parts for x in (".venv", "node_modules", ".git", ".next", "tests"))
              and p.name != "test_log.txt"
              and p.suffix in (".py", ".ts", ".tsx", ".json", ".md", ".yml", ".example", ".txt")]

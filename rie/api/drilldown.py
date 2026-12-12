@@ -1,7 +1,7 @@
-"""KPI → 그 값을 만든 mart/staging 행 → raw 원본 키.
+"""KPI → the mart/staging rows behind its value → raw source keys.
 
-drilldown 은 행을 돌려주고, 같은 행으로 값을 Python 에서 다시 계산한다(`recomputed`).
-테스트는 80개 KPI 모두에서 recomputed == mart.kpi_results.value 를 확인한다.
+The drilldown returns the rows and recomputes the value from those same rows in Python (`recomputed`).
+Tests check recomputed == mart.kpi_results.value for all 80 KPIs.
 """
 from decimal import ROUND_HALF_UP, Decimal
 
@@ -70,7 +70,7 @@ def _paid(r):
 
 
 def _sum_or_null(rows, field):
-    """mart 규칙: 행이 없으면 0, 행은 있는데 값이 전부 NULL 이면 NULL."""
+    """Mart rule: no rows → 0; rows whose values are all NULL → NULL."""
     if not rows:
         return Decimal(0)
     vals = [_d(r[field]) for r in rows if r[field] is not None]
@@ -102,7 +102,7 @@ def fetch_rows(cur, source, ps, pe):
 
 
 def recompute(name, rows, other=None):
-    """같은 규칙으로 행에서 값 재계산 (mart 와 독립적으로 Python 에서)."""
+    """Recompute the value from the rows with the same rule (in Python, independent of the mart)."""
     if name == "spend":
         ok = [r for r in rows if r["spend_base"] is not None]
         return sum((_d(r["spend_base"]) for r in ok), Decimal(0)).quantize(Q2) if ok else None

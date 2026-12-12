@@ -1,4 +1,4 @@
-"""REV-003: 마이그레이션·적재·변환 멱등성, 중복 적재 0건."""
+"""REV-003: idempotent migrations, loads and transforms; zero duplicate loads."""
 from rie.load import load_tenant
 from rie.migrate import apply_migrations
 from rie.transform import build_tenant
@@ -25,7 +25,7 @@ def test_reload_inserts_zero_rows(conn, app):
     after = {t: conn.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in RAW}
     assert before == after
     runs = conn.execute("SELECT count(*) FROM ops.sync_runs WHERE status='succeeded' AND rows_inserted = 0").fetchone()[0]
-    assert runs >= 12  # 2 tenants × 6 sources 재실행 기록
+    assert runs >= 12  # re-run records for 2 tenants × 6 sources
 
 
 def test_rebuild_is_deterministic(conn, app):
@@ -38,7 +38,7 @@ def test_rebuild_is_deterministic(conn, app):
 
 
 def test_staging_one_row_per_source_id(conn):
-    # 최신 스냅샷 1건만: staging 행 수 = raw 의 고유 ID 중 archived 가 아닌 것
+    # only the latest snapshot: staging row count = distinct raw IDs that are not archived
     exp = conn.execute(
         "SELECT count(*) FROM (SELECT DISTINCT ON (contact_id) archived FROM raw.hubspot_contacts WHERE tenant_id='tenant1' "
         "ORDER BY contact_id, updated_at DESC) s WHERE NOT archived").fetchone()[0]
@@ -48,7 +48,7 @@ def test_staging_one_row_per_source_id(conn):
         "SELECT count(*) FROM (SELECT DISTINCT ON (deal_id) archived FROM raw.hubspot_deals WHERE tenant_id='tenant1' "
         "ORDER BY deal_id, updated_at DESC) s WHERE NOT archived").fetchone()[0]
     assert conn.execute("SELECT count(*) FROM staging.deals WHERE tenant_id='tenant1'").fetchone()[0] == exp_d
-    # 광고 재수집본은 최신 1건
+    # only the latest re-fetched ad snapshot
     dup = conn.execute("SELECT count(*) FROM (SELECT 1 FROM staging.ads_spend_daily GROUP BY tenant_id, campaign_id, date_local HAVING count(*)>1) s").fetchone()[0]
     assert dup == 0
     restated = conn.execute(

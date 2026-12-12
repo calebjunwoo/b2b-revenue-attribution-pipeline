@@ -1,88 +1,88 @@
-# 실제 광고·분석·CRM 계정 연결 안내 (사용자용)
+# Connecting real ad, analytics and CRM accounts (for the account owner)
 
-> 문서 확인 날짜: **2026-11-23**. 아래 공식 문서 링크는 이 날짜에 열어 확인했다. 플랫폼 정책은 자주 바뀌므로 연결 직전에 다시 확인할 것.
-> 이 시스템은 **읽기만** 한다. 광고·CRM 변경, 고객 데이터 업로드, 오프라인 전환 전송 경로는 코드에 없다
-> (`rie/connectors/live_http.py` 의 허용 목록 밖 요청은 네트워크에 닿기 전에 거부된다).
-> 비밀값(클라이언트 보안 비밀, refresh token, HubSpot 토큰)은 **macOS Keychain 에만** 저장되고, 화면·로그·파일·채팅에 나오지 않는다.
-> **비밀값을 채팅, 이슈, 문서에 붙여 넣지 마세요.** 아래 명령은 모두 직접 터미널에서 실행합니다.
+> Docs checked on **2026-11-23**. The official links below were opened and checked on that date. Platform policies change often, so check again just before connecting.
+> This system **only reads**. The code has no path for changing ads or CRM data, uploading customer data or sending offline conversions
+> (requests outside the allowlist in `rie/connectors/live_http.py` are refused before they reach the network).
+> Secrets (client secret, refresh token, HubSpot token) are stored **only in the macOS Keychain** and never appear on screen, in logs, in files or in chats.
+> **Never paste secrets into a chat, issue or document.** Run every command below yourself in a terminal.
 
-## 0. 기준 연결 구성 (예시)
+## 0. Reference setup (example)
 
-| 항목 | 값 | 이 안내에서의 처리 |
+| Item | Value | How this guide handles it |
 |---|---|---|
-| Google Ads | 광고 계정 1개, **MCC 없음** | `login-customer-id` 생략 (init-tenant 에서 MCC 질문에 Enter) |
-| GA4 | 속성 있음 | property ID 만 필요 |
-| HubSpot | 계정 있음 | service key 1개 발급 |
-| Cloud 프로젝트 | **이 프로젝트 전용**으로 새로 만듦 | 다른 프로젝트·세션과 Cloud 프로젝트·OAuth 클라이언트를 공유하지 않음 (기획서의 독립 운영 원칙) |
+| Google Ads | One ad account, **no MCC** | Leave out `login-customer-id` (press Enter at the MCC question in init-tenant) |
+| GA4 | Property exists | Only the property ID is needed |
+| HubSpot | Account exists | Issue one service key |
+| Cloud project | Created **just for this project** | The Cloud project and OAuth client are not shared with other projects |
 
-준비물:
-- [ ] 이 저장소의 `.venv`, 로컬 PostgreSQL 실행 중
-- [ ] Google Ads 고객 ID(10자리), GA4 property ID, HubSpot portal(hub) ID
-- [ ] 회사 내부 승인: 어떤 데이터를 어떤 목적으로 읽는지, 보관 기간 (기획서 §5, §8)
+Before you start:
+- [ ] This repository's `.venv` and a running local PostgreSQL
+- [ ] The Google Ads customer ID (10 digits), the GA4 property ID and the HubSpot portal (hub) ID
+- [ ] Internal sign-off: what data is read, for what purpose, and how long it is kept
 
-## 1. 최소 권한 (scope)
+## 1. Least privilege (scopes)
 
-| 소스 | 요청하는 권한 | 비고 |
+| Source | Requested access | Notes |
 |---|---|---|
-| GA4 Data API | `https://www.googleapis.com/auth/analytics.readonly` | 읽기 전용 scope. property 역할은 **뷰어(Viewer)** 면 충분 |
-| Google Ads API | `https://www.googleapis.com/auth/adwords` | Google Ads 는 **읽기 전용 OAuth scope 가 없다**. 그래서 ① 연결하는 Google 사용자에게 광고 계정 접근 수준 **읽기 전용(Read only)** 을 주고 ② 코드는 `googleAds:search` 의 `SELECT` 쿼리만 보낸다 |
-| HubSpot | `crm.objects.contacts.read`, `crm.objects.deals.read`, `crm.schemas.contacts.read`, `crm.schemas.deals.read` | 모두 읽기. `.write` scope 는 켜지 말 것. contact↔deal association 조회에 별도 scope 가 필요한지는 공식 문서에서 확인하지 못함 **[확인 필요]** — smoke test 에서 403 이 나면 그때 추가 |
+| GA4 Data API | `https://www.googleapis.com/auth/analytics.readonly` | Read-only scope. The **Viewer** property role is enough |
+| Google Ads API | `https://www.googleapis.com/auth/adwords` | Google Ads has **no read-only OAuth scope**. So (1) give the connecting Google user **Read only** access to the ad account, and (2) the code only sends `SELECT` queries to `googleAds:search` |
+| HubSpot | `crm.objects.contacts.read`, `crm.objects.deals.read`, `crm.schemas.contacts.read`, `crm.schemas.deals.read` | All read. Do not enable any `.write` scope. Whether contact↔deal association lookups need a separate scope could not be confirmed in the official docs **[to confirm]**; add it if the smoke test returns 403 |
 
-Google 동의 결과에 위 두 scope 외의 권한이 섞이면 인증 스크립트가 저장을 거부한다.
+If the Google consent result includes access beyond the two Google scopes above, the auth script refuses to save it.
 
-## 2. 비밀이 아닌 계정 설정 등록
+## 2. Register the non-secret account settings
 
 ```bash
 .venv/bin/python -m rie.auth.setup init-tenant --tenant live1
 ```
 
-통화·타임존, GA4 property ID, HubSpot portal ID, Google Ads 고객 ID 를 묻는다. **MCC 질문에는 Enter**(없음).
-결과는 `config/tenants.local.json` (git 제외)에 저장된다. `tenant1`/`tenant2` 는 합성 데이터용 이름이라 쓸 수 없다.
+It asks for the currency, time zone, GA4 property ID, HubSpot portal ID and Google Ads customer IDs. **Press Enter at the MCC question** (none).
+The result is saved to `config/tenants.local.json` (git-ignored). `tenant1`/`tenant2` are reserved for synthetic data.
 
-## 3. Google (Ads + GA4) — OAuth 동의
+## 3. Google (Ads + GA4): OAuth consent
 
-### 3-1. Google Cloud 에서 한 번만 (이 프로젝트 전용 Cloud 프로젝트)
+### 3-1. One-time setup in Google Cloud (a Cloud project just for this project)
 
-1. Google Cloud 콘솔에서 **새 프로젝트**를 만든다 (다른 도구용 프로젝트와 별개).
-2. 이 프로젝트에서 **Google Ads API** 와 **Google Analytics Data API** 를 사용 설정한다.
-3. OAuth 동의 화면을 설정하고 scope 에 1번 표의 Google 두 개만 추가한다. 동의 화면을 '테스트' 상태로 둔다면 본인 Google 계정을 테스트 사용자로 추가한다.
-4. OAuth 클라이언트 ID 를 **데스크톱 앱** 유형으로 만든다 (loopback `http://127.0.0.1:<port>` + PKCE — 스크립트가 처리).
-5. **Google Ads API 접근 수준 신청 (필수):** 2026-09-09 에 developer token 이 종료되어, 이제 접근 수준은 **OAuth 클라이언트를 만든 Cloud 프로젝트**에 붙는다.
-   - 새 프로젝트는 *Test* 수준이며 **운영 광고 계정을 읽을 수 없다**. Cloud Console → Google Ads API 개요 페이지에서 **Explorer** 를 신청한다 (운영 계정 하루 2,880 operation — 이 MVP 의 일 1회 수집에 충분, 대부분 자동 승인).
-   - 무료 체험 결제 계정이나 정지된 결제 계정에 연결된 프로젝트는 승인이 거부될 수 있다.
-   - 승인 전에 smoke test 를 돌리면 `CLOUD_PROJECT_NOT_APPROVED_FOR_PRODUCTION` 오류가 나고, 리포트에 Explorer 신청 안내가 표시된다.
-   - **developer token 은 입력하지 않는다** (보내도 무시됨). 이 저장소는 보내지도 않는다.
-6. 연결하는 Google 사용자가 광고 계정에 **읽기 전용** 이상으로 초대돼 있는지, GA4 속성에 **뷰어** 이상인지 확인한다. MCC 를 거치지 않으므로 `login-customer-id` 는 쓰지 않는다.
+1. Create a **new project** in the Google Cloud console (separate from projects used by other tools).
+2. Enable the **Google Ads API** and the **Google Analytics Data API** in it.
+3. Set up the OAuth consent screen and add only the two Google scopes from table 1. If you leave the consent screen in "Testing", add your own Google account as a test user.
+4. Create an OAuth client ID of type **Desktop app** (loopback `http://127.0.0.1:<port>` + PKCE; the script handles this).
+5. **Apply for a Google Ads API access level (required):** developer tokens ended on 2026-09-09, and access levels now attach to **the Cloud project that owns the OAuth client**.
+   - A new project starts at *Test* and **cannot read production ad accounts**. Apply for **Explorer** on the Google Ads API overview page in Cloud Console (2,880 operations a day on production accounts — enough for this MVP's once-a-day fetch; mostly approved automatically).
+   - Projects linked to a free-trial or suspended billing account can be refused.
+   - Running the smoke test before approval gives a `CLOUD_PROJECT_NOT_APPROVED_FOR_PRODUCTION` error, and the report shows how to apply for Explorer.
+   - **Do not enter a developer token** (it is ignored if sent). This repository never sends one.
+6. Check that the connecting Google user has at least **Read only** access to the ad account and at least **Viewer** on the GA4 property. With no MCC, `login-customer-id` is not used.
 
-### 3-2. 동의 실행
+### 3-2. Run the consent flow
 
 ```bash
 .venv/bin/python -m rie.auth.setup google --tenant live1
 ```
 
-- 클라이언트 ID 를 입력하고, 클라이언트 보안 비밀은 **입력이 화면에 보이지 않는** 칸에 붙여 넣는다.
-- 브라우저에 Google 동의 화면이 열린다. **패스키로 로그인**한 뒤, **Google Ads** 와 **Google Analytics(읽기 전용)** 두 권한만 보이는지 확인하고 허용한다.
-- 끝나면 터미널에 `Keychain 에 저장됨: ... (fp 1a2b3c4d)` 처럼 **지문(앞 8자리 해시)만** 나온다. access token 은 저장하지 않고 버린다.
+- Enter the client ID, then paste the client secret into the **hidden** prompt.
+- The Google consent screen opens in your browser. **Sign in with your passkey**, check that only **Google Ads** and **Google Analytics (read-only)** are listed, and allow.
+- When it finishes, the terminal shows **only fingerprints** (the first 8 characters of a hash), such as `Saved to the Keychain: ... (fp 1a2b3c4d)`. The access token is discarded, not stored.
 
-## 4. HubSpot — service key 등록
+## 4. HubSpot: register a service key
 
-2026-11-23 확인: HubSpot 은 legacy private app 신규 생성을 막았고(기존 계정 2026-10-26부터), 계정 하나에서 쓰는 API 연동에는
-**service key** 를 쓰라고 안내한다. 기존 private app 토큰이 있다면 그것도 같은 방식으로 쓸 수 있다.
+Checked 2026-11-23: HubSpot no longer allows new legacy private apps (for existing accounts from 2026-10-26) and recommends
+**service keys** for API integrations used within one account. An existing private app token also works the same way.
 
-1. super admin 이거나 'Developer tools access' 권한이 있는 사용자로 HubSpot 에 로그인한다.
-2. **Development > Keys > Service keys** → **Create service key**. (changelog 에는 Settings > Integrations > Service Keys 로도 안내됨. Fall 2026 changelog 는 이 기능을 public beta 로 표기.)
-3. 이름(예: `rie-readonly`) → **Add new scope** 로 1번 표의 HubSpot 읽기 scope 4개만 선택 → Update → Create.
-4. 키를 열어 **Show → Copy** 한 뒤 바로 아래 명령의 숨김 입력에 붙여 넣는다 (다른 곳에 저장하지 않는다).
+1. Sign in to HubSpot as a super admin or a user with "Developer tools access".
+2. **Development > Keys > Service keys** → **Create service key**. (The changelog also points to Settings > Integrations > Service Keys. The Fall 2026 changelog lists this feature as a public beta.)
+3. Name it (for example `rie-readonly`) → **Add new scope** and select only the four HubSpot read scopes from table 1 → Update → Create.
+4. Open the key, **Show → Copy**, and paste it straight into the hidden prompt of the command below (do not save it anywhere else).
 
 ```bash
 .venv/bin/python -m rie.auth.setup hubspot --tenant live1
 ```
 
-- 토큰은 `Authorization: Bearer <key>` 로 쓰인다. 만료 시각은 문서에 없고, HubSpot 은 약 6개월마다 교체(Rotate)를 권장한다. 교체하면 위 명령을 다시 실행한다.
-- 한도(문서 기준): 앱당 10초에 100회(Free/Starter)·190회(Pro/Enterprise), search 는 초당 5회, association 은 10초에 100~150회. 커넥터는 초당 4회 이하로 보낸다.
-- API 버전: 커넥터는 지금도 유효한 `/crm/v3/objects/*`, `/crm/v4/associations/*` 를 쓴다. HubSpot 은 날짜 기반 버전(`/crm/objects/2026-09/...`)으로 옮기는 중이고 v4 지원은 2027-03-30, v1~v3 는 2027-09 에 끝난다 → **2027-03 전에 날짜 기반 경로로 전환 필요** (별도 작업).
+- The token is sent as `Authorization: Bearer <key>`. The docs give no expiry, and HubSpot recommends rotating it about every 6 months. After rotating, run the command again.
+- Limits (per the docs): 100 requests per 10 seconds per app (Free/Starter) or 190 (Pro/Enterprise), search 5 per second, associations 100–150 per 10 seconds. The connector sends at most 4 per second.
+- API versions: the connector uses `/crm/v3/objects/*` and `/crm/v4/associations/*`, which are still valid. HubSpot is moving to date-based versions (`/crm/objects/2026-09/...`); v4 support ends on 2027-03-30 and v1–v3 in 2027-09 → **switch to the date-based paths before 2027-03** (separate work).
 
-## 5. 저장 상태 확인·삭제
+## 5. Check or delete what is stored
 
 ```bash
 .venv/bin/python -m rie.auth.setup status --tenant live1
@@ -92,11 +92,11 @@ Google 동의 결과에 위 두 scope 외의 권한이 섞이면 인증 스크�
 .venv/bin/python -m rie.auth.setup remove --tenant live1
 ```
 
-`status` 는 값 대신 `stored (fp ........)` / `missing` 만 보여 준다. Google 쪽 권한 자체를 끊으려면 Google 계정의 "타사 앱 액세스"에서 앱을 삭제한다.
+`status` shows only `stored (fp ........)` / `missing`, never values. To revoke Google's access itself, remove the app under "Third-party apps" in your Google account.
 
-## 6. Smoke test (읽기만, 원본 대비 대조 리포트)
+## 6. Smoke test (read-only, reconciled against the source)
 
-실제 호출은 **환경 변수 `RIE_ENABLE_LIVE_HTTP=1` 을 붙인 명령에서만** 일어난다. 소스별로 따로 실행한다.
+Real calls happen **only in commands run with the environment variable `RIE_ENABLE_LIVE_HTTP=1`**. Run each source separately.
 
 ```bash
 RIE_ENABLE_LIVE_HTTP=1 .venv/bin/python -m rie.smoke --tenant live1 --source google_ads --days 7
@@ -110,46 +110,46 @@ RIE_ENABLE_LIVE_HTTP=1 .venv/bin/python -m rie.smoke --tenant live1 --source ga4
 RIE_ENABLE_LIVE_HTTP=1 .venv/bin/python -m rie.smoke --tenant live1 --source hubspot --max-pages 20
 ```
 
-각 명령은:
-1. 커넥터로 어제까지 N일(HubSpot 은 최대 N페이지)을 읽어 로컬 DB 의 `raw` 에 넣는다 (`rie_app` 역할, 이 tenant 행만).
-2. 같은 범위를 원본 API 의 **집계 쿼리**로 따로 받는다 — Ads: 계정 단위 `FROM customer` 합계, GA4: 차원 없는 합계, HubSpot: search `total`.
-3. 둘을 비교한 `reports/smoke_live1_<source>_<시각>.md` 를 만든다 (집계값만, 개인정보 없음, git 제외). 일치하면 `OK`, 아니면 `CHECK` 와 차이를 보여 준다.
+Each command:
+1. Reads the last N days up to yesterday with the connector (for HubSpot, at most N pages) into `raw` in the local DB (as `rie_app`, this tenant's rows only).
+2. Fetches the same range separately as an **aggregate query** from the source API: Ads, account-level totals `FROM customer`; GA4, totals with no dimensions; HubSpot, the search `total`.
+3. Writes `reports/smoke_live1_<source>_<time>.md` comparing the two (aggregates only, no personal data, git-ignored). It shows `OK` when they match, or `CHECK` with the differences.
 
-차이가 나는 흔한 이유 (리포트 "참고"에도 적힘):
-- Ads: 날짜는 **광고 계정 타임존** 기준. 삭제된 캠페인·지연 전환 재계산.
-- GA4: 차원이 많을 때 `(other)` 행이나 thresholding (공식 문서의 reporting data expectations).
-- HubSpot: `--max-pages` 로 일부만 받은 경우(같은 명령을 다시 실행하면 이어서 받음), 실행 중 새로 생긴 레코드.
+Common reasons for differences (also listed under "Notes" in the report):
+- Ads: dates are in the **ad account's time zone**; removed campaigns; late conversion restatements.
+- GA4: `(other)` rows or thresholding when there are many dimensions (see the official reporting data expectations).
+- HubSpot: only part was fetched with `--max-pages` (run the same command again to continue), or records created during the run.
 
-HubSpot search 는 쿼리당 **최대 10,000건**, 페이지당 최대 200건, 계정당 **초당 5회** 제한이 있다(2026-11-23 확인).
-커넥터는 초당 4회 이하로 보내고, 10,000건을 넘으면 조용히 빠뜨리지 않고 `search_limit_exceeded` 로 실패시킨다.
+HubSpot search is limited to **10,000 results** per query, 200 per page, and **5 requests per second** per account (checked 2026-11-23).
+The connector sends at most 4 per second, and if a query would exceed 10,000 results it fails with `search_limit_exceeded` instead of silently dropping data.
 
-## 7. 연결 후 확인할 것 (비밀값 없이)
+## 7. What to check after connecting (no secrets involved)
 
-- smoke test 결과(OK/CHECK)와 리포트 파일의 집계 수치를 확인한다. 비밀값은 리포트에 남지 않는다.
-- 세 smoke test가 OK가 되기 전에는 실제 계정으로 파이프라인을 돌리지 않는다.
+- Check the smoke test results (OK/CHECK) and the aggregate numbers in the report files. Secrets never appear in reports.
+- Do not run the pipeline on real accounts until all three smoke tests are OK.
 
-## 참고 공식 문서 (2026-11-23 확인)
+## Official references (checked 2026-11-23)
 
-| 내용 | 링크 |
+| Topic | Link |
 |---|---|
 | Google Ads OAuth (scope, login-customer-id) | https://developers.google.com/google-ads/api/docs/oauth/single-user-authentication |
-| Google Ads API 접근 수준 (Test/Explorer/Basic/Standard) | https://developers.google.com/google-ads/api/docs/api-policy/access-levels |
-| Google Ads developer token 종료 (2026-09-09) | https://developers.google.com/google-ads/api/docs/api-policy/developer-token |
-| Google Ads 첫 호출 (Cloud 프로젝트 접근 수준, CLOUD_PROJECT_NOT_APPROVED_FOR_PRODUCTION) | https://developers.google.com/google-ads/api/docs/get-started/make-first-call |
-| Google Ads API 버전 (v26.2 최신) / 종료 일정 | https://developers.google.com/google-ads/api/docs/release-notes · https://developers.google.com/google-ads/api/docs/sunset-dates |
+| Google Ads API access levels (Test/Explorer/Basic/Standard) | https://developers.google.com/google-ads/api/docs/api-policy/access-levels |
+| Google Ads developer token retirement (2026-09-09) | https://developers.google.com/google-ads/api/docs/api-policy/developer-token |
+| Google Ads first call (Cloud project access level, CLOUD_PROJECT_NOT_APPROVED_FOR_PRODUCTION) | https://developers.google.com/google-ads/api/docs/get-started/make-first-call |
+| Google Ads API versions (latest v26.2) / sunset schedule | https://developers.google.com/google-ads/api/docs/release-notes · https://developers.google.com/google-ads/api/docs/sunset-dates |
 | GA4 Data API (analytics.readonly, v1beta runReport) | https://developers.google.com/analytics/devguides/reporting/data/v1/quickstart-client-libraries |
-| 데스크톱 앱 OAuth (loopback, PKCE) | https://developers.google.com/identity/protocols/oauth2/native-app |
-| HubSpot legacy private apps (신규 생성 불가) | https://developers.hubspot.com/docs/apps/legacy-apps/private-apps/overview · https://developers.hubspot.com/changelog/legacy-private-app-creation-sunset |
-| HubSpot service keys (발급·교체 절차) | https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/account-service-keys |
-| HubSpot Fall 2026 changelog / 레거시 API 지원 종료 일정 | https://developers.hubspot.com/changelog/fall-2026-spotlight · https://developers.hubspot.com/changelog/legacy-apis-and-legacy-apps-whats-going-unsupported-and-when |
-| HubSpot 사용 한도 | https://developers.hubspot.com/docs/developer-tooling/platform/usage-guidelines |
-| HubSpot scope 목록 | https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/scopes |
-| HubSpot CRM search 한도 | https://developers.hubspot.com/docs/api-reference/search/guide |
+| Desktop app OAuth (loopback, PKCE) | https://developers.google.com/identity/protocols/oauth2/native-app |
+| HubSpot legacy private apps (no new ones) | https://developers.hubspot.com/docs/apps/legacy-apps/private-apps/overview · https://developers.hubspot.com/changelog/legacy-private-app-creation-sunset |
+| HubSpot service keys (issuing and rotating) | https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/account-service-keys |
+| HubSpot Fall 2026 changelog / legacy API end-of-support schedule | https://developers.hubspot.com/changelog/fall-2026-spotlight · https://developers.hubspot.com/changelog/legacy-apis-and-legacy-apps-whats-going-unsupported-and-when |
+| HubSpot usage limits | https://developers.hubspot.com/docs/developer-tooling/platform/usage-guidelines |
+| HubSpot scopes | https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/scopes |
+| HubSpot CRM search limits | https://developers.hubspot.com/docs/api-reference/search/guide |
 
-## 사용자가 할 일 (요약)
+## Checklist for the account owner
 
-1. Google Cloud 에 이 프로젝트 전용 프로젝트 생성 → Ads API·Analytics Data API 사용 설정 → 데스크톱 OAuth 클라이언트 생성
-2. 같은 프로젝트에서 **Google Ads API Explorer 접근 신청** (승인 확인)
-3. `init-tenant` → `google` → `hubspot` 순서로 인증 스크립트 실행 (MCC 질문은 Enter)
-4. HubSpot 에서 읽기 scope 4개짜리 service key 발급 후 `hubspot` 명령에 붙여 넣기
-5. `status` 로 저장 확인 → smoke test 3개 실행 → 결과(OK/CHECK)와 리포트 집계 수치 확인
+1. Create a Cloud project just for this project → enable the Ads API and the Analytics Data API → create a desktop OAuth client
+2. In the same project, **apply for Google Ads API Explorer access** (and confirm approval)
+3. Run the auth scripts in order: `init-tenant` → `google` → `hubspot` (press Enter at the MCC question)
+4. Issue a HubSpot service key with the four read scopes and paste it into the `hubspot` command
+5. Confirm storage with `status` → run the three smoke tests → check the results (OK/CHECK) and the aggregate numbers in the reports

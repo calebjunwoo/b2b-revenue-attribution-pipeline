@@ -1,4 +1,4 @@
--- 0001: 스키마와 운영(ops) 테이블. 모든 문장은 재실행해도 안전(IF NOT EXISTS).
+-- 0001: schemas and operational (ops) tables. Every statement is safe to re-run (IF NOT EXISTS).
 CREATE SCHEMA IF NOT EXISTS ops;
 CREATE SCHEMA IF NOT EXISTS raw;
 CREATE SCHEMA IF NOT EXISTS staging;
@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS ops.tenants (
     created_at          timestamptz NOT NULL DEFAULT now()
 );
 
--- 연결 정보. secret 원문은 저장하지 않고 secret manager 참조(secret_ref)만 둔다.
+-- Connection details. Raw secrets are never stored, only a secret manager reference (secret_ref).
 CREATE TABLE IF NOT EXISTS ops.connections (
     tenant_id            text NOT NULL REFERENCES ops.tenants(id),
     provider             text NOT NULL CHECK (provider IN ('google_ads','ga4','hubspot')),

@@ -1,4 +1,4 @@
-"""REV-007/008: 20개 KPI — SQL 결과를 독립 계산 기대값과 대조, 모든 행에 메타데이터."""
+"""REV-007/008: the 20 KPIs — SQL results checked against independently computed expectations, with metadata on every row."""
 from decimal import Decimal
 
 import pytest
@@ -53,23 +53,23 @@ def test_every_metric_carries_metadata(conn):
             assert ccy is None, name
         if name in ("paid_search_sourced_pipeline", "roas_attributed", "paid_media_cac_proxy"):
             assert model == "deterministic_v1", name
-            assert cov is None or 0 <= cov <= 1  # 분모(기간 내 deal)가 0이면 NULL
+            assert cov is None or 0 <= cov <= 1  # NULL when the denominator (deals in the period) is 0
             assert any(w.startswith(("attribution_not_causal", "paid_media_cost_only")) for w in warns), name
 
 
 def test_known_october_facts(conn):
     rows = _rows(conn, "tenant1")
-    # 데이터 문제를 숨기지 않는다: 10월 광고 하루 누락, JPY/NULL 금액 매출 제외, 타임존 차이 경고
+    # data problems are not hidden: one missing October ad day, JPY/NULL-amount revenue excluded, time zone difference warnings
     spend = rows[("2026-10", "spend")]
     assert spend[1] < 1 and "missing_account_days" in spend[8]
     assert "account_timezone_differs_from_reporting_timezone" in spend[8]
     rev = rows[("2026-10", "closed_won_revenue")]
     assert rev[1] < 1 and "excluded_null_amount_or_missing_fx" in rev[8]
-    assert rows[("2026-11", "spend")][1] == 1  # 11월(1~15일)은 누락 없음
+    assert rows[("2026-11", "spend")][1] == 1  # November (days 1–15) has no gaps
 
 
 def test_null_is_not_zero(conn):
-    # tenant2: 기간 내 paid 귀속 수주가 없으면 CAC proxy 는 NULL (0 아님)
+    # tenant2: with no paid-attributed wins in the period, the CAC proxy is NULL (not 0)
     rows = _rows(conn, "tenant2")
     nulls = [k for k, v in rows.items() if k[1] == "paid_media_cac_proxy" and v[0] is None]
     assert nulls, "expected at least one NULL CAC proxy"
@@ -83,7 +83,7 @@ def test_cohort_mart_reconciles_with_lead_kpi(conn):
 
 
 def test_spend_reconciles_with_raw(conn):
-    # mart 광고비(계정 통화) = raw 최신 스냅샷 cost_micros / 1e6
+    # mart ad spend (account currency) = latest raw snapshot cost_micros / 1e6
     mart = conn.execute("SELECT sum(cost) FROM mart.spend_daily WHERE tenant_id='tenant1'").fetchone()[0]
     raw = conn.execute(
         "SELECT sum(cost_micros)::numeric/1000000 FROM (SELECT DISTINCT ON (campaign_id, date_local) cost_micros "

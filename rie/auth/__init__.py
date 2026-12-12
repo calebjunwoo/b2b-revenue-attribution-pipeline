@@ -1,1 +1,1 @@
-"""실계정 인증 준비 (사용자가 직접 실행). 비밀값은 macOS Keychain 에만 저장한다."""
+"""Real-account auth setup (run by the user). Secrets are stored only in the macOS Keychain."""

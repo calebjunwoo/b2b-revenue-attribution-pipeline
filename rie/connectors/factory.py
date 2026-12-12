@@ -1,4 +1,4 @@
-"""tenant 설정으로 어댑터 3개를 만든다. transport 를 주지 않으면 DisabledTransport (실제 전송 없음)."""
+"""Builds the three adapters from the tenant settings. Without a transport, DisabledTransport is used (no real sends)."""
 from rie.connectors.base import Credentials, DisabledTransport, RetryPolicy
 from rie.connectors.ga4 import GA4Adapter
 from rie.connectors.google_ads import GoogleAdsAdapter

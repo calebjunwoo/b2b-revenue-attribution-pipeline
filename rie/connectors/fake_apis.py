@@ -1,10 +1,10 @@
 """Fake Google Ads / GA4 / HubSpot APIs, built deterministically from fixtures/<tenant>/*.jsonl.
 
-응답 모양은 공식 문서 기준으로 맞추려 했지만 실제 계정으로 확인하지 않았다. 확실하지 않은 부분은
-`[확인 필요]` 주석과 docs/connectors.md 에 적었다. 가짜 API 는 `as_of` 시각 기준의 "현재 상태"를 돌려준다:
-같은 레코드의 스냅샷이 여러 개면 as_of 이전의 최신 스냅샷만 보인다.
+Response shapes follow the official docs as closely as possible but were not checked against a real account. Uncertain parts
+are marked `[to confirm]` in comments and in docs/connectors.md. The fake APIs return the "current state" as of `as_of`:
+when a record has several snapshots, only the latest one before as_of is visible.
 
-    python -m rie.connectors.fake_apis --record   # fixtures/api_responses/ 에 대표 응답 샘플 기록
+    python -m rie.connectors.fake_apis --record   # write sample responses to fixtures/api_responses/
 """
 from __future__ import annotations
 
@@ -76,8 +76,8 @@ def _auth_ok(req: Request, *extra_headers):
 class FakeGoogleAds:
     """POST /{ver}/customers/{cid}/googleAds:search  body={query, pageToken}
 
-    [확인 필요] 실제 API 는 page size 가 고정(대량)이라고 알려져 있다. 여기서는 pagination 경로를
-    시험하려고 작게 둔다.
+    [to confirm] The real API is said to use a fixed (large) page size. It is small here to exercise
+    the pagination path.
     """
 
     def __init__(self, tenant, as_of=DEFAULT_AS_OF, page_size=40, root=FIXTURES, test_access_only=False):
@@ -97,13 +97,13 @@ class FakeGoogleAds:
         if not _auth_ok(req):
             return _err(401, "UNAUTHENTICATED", self.as_of)
         cid = m.group(1)
-        if self.test_access_only:  # Test 접근 수준 Cloud 프로젝트로 운영 계정 호출 (v25+)
+        if self.test_access_only:  # production account called from a Test-level Cloud project (v25+)
             return _err(403, "CLOUD_PROJECT_NOT_APPROVED_FOR_PRODUCTION", self.as_of)
         if cid not in self.accounts:
             return _err(403, "USER_PERMISSION_DENIED", self.as_of)
         q = " ".join(req.body["query"].split())
         rm = re.search(r"FROM customer WHERE segments\.date BETWEEN '(\d{4}-\d{2}-\d{2})' AND '(\d{4}-\d{2}-\d{2})'", q)
-        if rm:  # 계정 단위 합계 (smoke test 대조용)
+        if rm:  # account-level totals (for smoke test reconciliation)
             rows = [r for r in self.campaign_rows if r["ads_account_id"] == cid and rm.group(1) <= r["date_local"] <= rm.group(2)]
             res = [{"customer": {"id": cid}, "metrics": {"costMicros": str(sum(r["cost_micros"] for r in rows)),
                     "clicks": str(sum(r["clicks"] for r in rows)), "impressions": str(sum(r["impressions"] for r in rows))}}]
@@ -170,7 +170,7 @@ class FakeGA4:
         mets = [x["name"] for x in b["metrics"]]
         day_rows = [r for r in self.rows if dr["startDate"] <= r["date_local"] <= dr["endDate"]]
         agg = {}
-        for r in day_rows:  # 요청한 차원으로 합산 (실제 API 와 같은 방식)
+        for r in day_rows:  # sum by the requested dimensions (as the real API does)
             dvals = {"date": r["date_local"].replace("-", ""), **r["dimension_json"]}
             key = tuple(str(dvals[n]) for n in dims)
             acc = agg.setdefault(key, [0] * len(mets))
@@ -181,7 +181,7 @@ class FakeGA4:
         off, lim = int(b.get("offset", 0)), int(b.get("limit", 10000))
         meta = {"currencyCode": day_rows[0]["report_metadata"]["currency_code"] if day_rows else "AUD",
                 "timeZone": day_rows[0]["report_metadata"]["time_zone"] if day_rows else "Australia/Melbourne"}
-        # [확인 필요] thresholding 표시 필드명. 응답(보고서) 단위 플래그로 가정
+        # [to confirm] the thresholding flag field name. Assumed to be a per-response (report) flag
         if any(r["report_metadata"].get("subject_to_thresholding") for r in day_rows):
             meta["subjectToThresholding"] = True
         self.quota_used += 1
@@ -198,8 +198,8 @@ class FakeGA4:
 class FakeHubSpot:
     """CRM v3 search / list(archived) + v4 associations batch read.
 
-    [확인 필요] search 결과 상한(10,000), 최대 limit, 날짜 필터 값 형식(ms epoch), 보관된 deal 의
-    association 조회 가능 여부.
+    [to confirm] the search result cap (10,000), the maximum limit, the date filter value format (ms epoch), and whether
+    associations of archived deals can be read.
     """
     SEARCH_LIMIT = 10_000
 
@@ -272,7 +272,7 @@ class FakeHubSpot:
                 did = int(inp["id"])
                 links = self.assoc.get(did, [])
                 if not links:
-                    continue  # [확인 필요] 실제 API 는 연결 없는 입력을 errors 로 돌려줄 수 있음
+                    continue  # [to confirm] the real API may return inputs without associations under errors
                 to = []
                 for a in sorted(links, key=lambda a: a["contact_id"]):
                     types = [{"category": "HUBSPOT_DEFINED", "typeId": 3, "label": None}]
@@ -288,7 +288,7 @@ class FakeHubSpot:
 class FakeTransport:
     """Routes requests to fake services and can inject failures.
 
-    fault(call_index, request) -> Response | None : None 이면 정상 처리.
+    fault(call_index, request) -> Response | None : None means normal handling.
     """
 
     def __init__(self, *services, fault: Callable | None = None):
@@ -313,7 +313,7 @@ class FakeTransport:
 
 
 def status_at(calls: dict, retry_after: str | None = None):
-    """{call_index: status} 형태의 고장 주입."""
+    """Fault injection as {call_index: status}."""
     def fault(i, req):
         if i in calls:
             h = {"Retry-After": retry_after} if retry_after else {}
@@ -323,14 +323,14 @@ def status_at(calls: dict, retry_after: str | None = None):
 
 
 def always_after(n: int, status=429):
-    """n 번째 호출부터 계속 실패 (재시도 한도 확인용)."""
+    """Fails from the nth call onwards (to test the retry limit)."""
     def fault(i, req):
         return Response(status, '{"error":"injected"}', {}) if i >= n else None
     return fault
 
 
 def record_samples(out: Path = FIXTURES / "api_responses"):
-    """대표 응답 1개씩 기록 (문서·계약 테스트용). 결정적."""
+    """Records one sample response each (for docs and contract tests). Deterministic."""
     out.mkdir(parents=True, exist_ok=True)
     h = (("Authorization", "Bearer fake-token"),)
     samples = {

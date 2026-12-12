@@ -15,7 +15,7 @@ def apply_migrations(conn=None) -> list[str]:
             "CREATE TABLE IF NOT EXISTS ops.schema_migrations ("
             " version text PRIMARY KEY, checksum text NOT NULL, applied_at timestamptz NOT NULL DEFAULT now())"
         )
-        # 동시 실행 방지
+        # prevent concurrent runs
         conn.execute("SELECT pg_advisory_xact_lock(hashtext('rie.migrations'))")
         done = dict(conn.execute("SELECT version, checksum FROM ops.schema_migrations").fetchall())
         for path in sorted(MIGRATIONS.glob("*.sql")):

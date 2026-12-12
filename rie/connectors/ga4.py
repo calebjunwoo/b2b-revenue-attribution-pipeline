@@ -1,9 +1,9 @@
 """GA4 Data API read-only adapter → raw.ga4_reports.
 
-요청: POST https://analyticsdata.googleapis.com/v1beta/properties/{pid}:runReport (하루 단위, limit/offset).
-응답 metadata(timeZone, currencyCode, thresholding 표시)는 그 응답의 모든 행에 복사한다.
-[확인 필요] key event 지표 이름 형식(`keyEvents:<event>`), thresholding 메타 필드명, quota 소모량.
-증분: 다음 날짜 커서 + 완료 후 새 실행 시 lookback_days 재요청(최근 데이터 처리 지연).
+Request: POST https://analyticsdata.googleapis.com/v1beta/properties/{pid}:runReport (one day at a time, limit/offset).
+Response metadata (timeZone, currencyCode, thresholding flag) is copied onto every row of that response.
+[to confirm] the key event metric name format (`keyEvents:<event>`), the thresholding metadata field name, and quota usage.
+Incremental: a next-date cursor, plus re-requesting lookback_days on a new run after completion (recent data settles late).
 """
 from __future__ import annotations
 

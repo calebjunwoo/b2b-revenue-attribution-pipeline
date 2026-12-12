@@ -7,7 +7,7 @@
    "status": "attributed"
   },
   "kind": "contact",
-  "note": "gclid가 click_view에 있고 UTM과 일치",
+  "note": "gclid in click_view and matches the UTM",
   "ref": 90001
  },
  {
@@ -18,7 +18,7 @@
    "status": "attributed"
   },
   "kind": "contact",
-  "note": "UTM 없이 gclid만 (USD/LA 계정 캠페인)",
+  "note": "gclid only, no UTM (USD/LA account campaign)",
   "ref": 90002
  },
  {
@@ -29,7 +29,7 @@
    "status": "attributed"
   },
   "kind": "contact",
-  "note": "UTM 캠페인 이름(대소문자·공백 변형)",
+  "note": "UTM campaign name (case and whitespace variations)",
   "ref": 90003
  },
  {
@@ -40,7 +40,7 @@
    "status": "attributed"
   },
   "kind": "contact",
-  "note": "UTM에 campaign id",
+  "note": "campaign id in the UTM",
   "ref": 90004
  },
  {
@@ -51,7 +51,7 @@
    "status": "attributed"
   },
   "kind": "contact",
-  "note": "google/cpc 이지만 캠페인 없음",
+  "note": "google/cpc but no campaign",
   "ref": 90005
  },
  {
@@ -62,7 +62,7 @@
    "status": "attributed"
   },
   "kind": "contact",
-  "note": "HubSpot original source=PAID_SEARCH 만 있음",
+  "note": "only HubSpot original source=PAID_SEARCH",
   "ref": 90006
  },
  {
@@ -73,7 +73,7 @@
    "status": "attributed"
   },
   "kind": "contact",
-  "note": "gbraid만 (개별 클릭 조회 불가)",
+  "note": "gbraid only (individual clicks cannot be looked up)",
   "ref": 90007
  },
  {
@@ -85,7 +85,7 @@
    "status": "unknown"
   },
   "kind": "contact",
-  "note": "추적 근거 없음",
+  "note": "no tracking evidence",
   "ref": 90008
  },
  {
@@ -97,7 +97,7 @@
    "status": "unknown"
   },
   "kind": "contact",
-  "note": "gclid가 click_view에 없음",
+  "note": "gclid not in click_view",
   "ref": 90009
  },
  {
@@ -109,7 +109,7 @@
    "status": "conflicted"
   },
   "kind": "contact",
-  "note": "gclid 캠페인(2001) ≠ UTM 캠페인(2101)",
+  "note": "gclid campaign (2001) ≠ UTM campaign (2101)",
   "ref": 90010
  },
  {
@@ -122,7 +122,7 @@
    "status": "attributed"
   },
   "kind": "person",
-  "note": "중복 contact 2개, 같은 캠페인 → 한 사람, direct",
+  "note": "2 duplicate contacts, same campaign → one person, direct",
   "ref": 90011
  },
  {
@@ -135,7 +135,7 @@
    "status": "conflicted"
   },
   "kind": "person",
-  "note": "중복 contact 간 캠페인 불일치",
+  "note": "duplicate contacts disagree on campaign",
   "ref": 90012
  },
  {
@@ -146,7 +146,7 @@
    "status": "attributed"
   },
   "kind": "contact",
-  "note": "광고 외 채널 UTM (email)",
+  "note": "non-ad channel UTM (email)",
   "ref": 90013
  },
  {
@@ -155,7 +155,7 @@
    "lead_month": "2026-10"
   },
   "kind": "person",
-  "note": "UTC 9/30 → 멜버른 10/1 00:30 (AEST)",
+  "note": "UTC 9/30 → Melbourne 10/1 00:30 (AEST)",
   "ref": 90014
  },
  {
@@ -164,7 +164,7 @@
    "lead_month": "2026-11"
   },
   "kind": "person",
-  "note": "UTC 10/31 → 멜버른 11/1 00:15 (AEDT, DST 후)",
+  "note": "UTC 10/31 → Melbourne 11/1 00:15 (AEDT, after DST)",
   "ref": 90015
  },
  {
@@ -173,7 +173,7 @@
    "lead_month": "2026-10"
   },
   "kind": "person",
-  "note": "UTC 10/31 12:45 → 멜버른 10/31 23:45",
+  "note": "UTC 10/31 12:45 → Melbourne 10/31 23:45",
   "ref": 90016
  },
  {
@@ -181,7 +181,7 @@
    "excluded": true
   },
   "kind": "contact",
-  "note": "보관(삭제)된 contact는 staging 제외",
+  "note": "archived (deleted) contact excluded from staging",
   "ref": 90017
  },
  {
@@ -189,7 +189,7 @@
    "contact_count": 1
   },
   "kind": "person",
-  "note": "이메일 없음 → 다른 사람으로 유지(병합 금지)",
+  "note": "no email → kept as separate people (no merge)",
   "ref": 90018
  },
  {
@@ -197,7 +197,7 @@
    "contact_count": 1
   },
   "kind": "person",
-  "note": "이메일 없음 → 다른 사람으로 유지(병합 금지)",
+  "note": "no email → kept as separate people (no merge)",
   "ref": 90118
  },
  {
@@ -208,7 +208,7 @@
    "status": "attributed"
   },
   "kind": "contact",
-  "note": "캠페인 이름 오타 → 캠페인 확정 불가",
+  "note": "typo in campaign name → campaign cannot be confirmed",
   "ref": 90019
  },
  {
@@ -217,7 +217,7 @@
    "sql_date": "2026-10-05"
   },
   "kind": "person",
-  "note": "SQL 단계인데 MQL 진입일 없음 → MQL 미집계",
+  "note": "SQL stage but no MQL entry date → not counted as MQL",
   "ref": 90020
  },
  {
@@ -229,7 +229,7 @@
    "won_month": "2026-10"
   },
   "kind": "deal",
-  "note": "단일 contact(direct) + 고아 association 무시",
+  "note": "single contact (direct) + orphan association ignored",
   "ref": 80001
  },
  {
@@ -240,7 +240,7 @@
    "status": "conflicted"
   },
   "kind": "deal",
-  "note": "N:M, 연결 contact 캠페인이 다름(2001 vs 2002)",
+  "note": "N:M, linked contacts have different campaigns (2001 vs 2002)",
   "ref": 80002
  },
  {
@@ -252,7 +252,7 @@
    "status": "attributed"
   },
   "kind": "deal",
-  "note": "중복(비대표) contact에 연결 → 사람 단위로 귀속",
+  "note": "linked to a duplicate (non-primary) contact → attributed at person level",
   "ref": 80003
  },
  {
@@ -274,7 +274,7 @@
    "status": "unknown"
   },
   "kind": "deal",
-  "note": "association 없음",
+  "note": "no associations",
   "ref": 80005
  },
  {
@@ -285,7 +285,7 @@
    "status": "attributed"
   },
   "kind": "deal",
-  "note": "환율 없는 JPY → 매출 합계 제외",
+  "note": "JPY with no exchange rate → excluded from revenue totals",
   "ref": 80006
  },
  {
@@ -296,7 +296,7 @@
    "status": "attributed"
   },
   "kind": "deal",
-  "note": "수주했으나 금액 NULL",
+  "note": "won but amount is NULL",
   "ref": 80007
  },
  {
@@ -304,7 +304,7 @@
    "excluded": true
   },
   "kind": "deal",
-  "note": "보관(삭제)된 deal 제외",
+  "note": "archived (deleted) deal excluded",
   "ref": 80008
  },
  {
@@ -316,7 +316,7 @@
    "won_month": "2026-11"
   },
   "kind": "deal",
-  "note": "UTC 10/31 마감 → 멜버른 11/1 (11월 매출)",
+  "note": "closed UTC 10/31 → Melbourne 11/1 (November revenue)",
   "ref": 80009
  },
  {
@@ -327,7 +327,7 @@
    "status": "attributed"
   },
   "kind": "deal",
-  "note": "USD 수주, 1:N 의 첫 deal",
+  "note": "won in USD, first deal of a 1:N",
   "ref": 80010
  },
  {
@@ -337,7 +337,7 @@
    "status": "attributed"
   },
   "kind": "deal",
-  "note": "1:N 의 두 번째 deal",
+  "note": "second deal of a 1:N",
   "ref": 80011
  },
  {
@@ -358,7 +358,7 @@
    "status": "attributed"
   },
   "kind": "deal",
-  "note": "renewals 파이프라인 → 신규 KPI 제외",
+  "note": "renewals pipeline → excluded from new-business KPIs",
   "ref": 80013
  },
  {
@@ -369,7 +369,7 @@
    "status": "conflicted"
   },
   "kind": "deal",
-  "note": "충돌 사람에 연결 → conflicted",
+  "note": "linked to a conflicted person → conflicted",
   "ref": 80014
  },
  {
@@ -380,7 +380,7 @@
    "status": "unknown"
   },
   "kind": "deal",
-  "note": "보관된 contact에만 연결 → unknown",
+  "note": "linked only to an archived contact → unknown",
   "ref": 80015
  }
 ]

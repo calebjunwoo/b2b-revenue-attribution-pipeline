@@ -1,12 +1,12 @@
 """Synthetic tenant definitions (fixture-only; no real accounts).
 
-모든 계정 ID, 포털 ID, property ID는 가짜 값이다. 실제 Google Ads / GA4 / HubSpot
-계정과 연결되지 않는다.
+Every account ID, portal ID and property ID is fake. Nothing connects to a real Google Ads / GA4 / HubSpot
+account.
 """
 from datetime import date
 
 DATA_START = date(2026, 8, 1)
-DATA_END = date(2026, 11, 15)  # 마지막 수집일 (tenant 로컬 날짜 기준, 포함)
+DATA_END = date(2026, 11, 15)  # last fetch date (tenant local date, inclusive)
 
 TENANTS = {
     "tenant1": {
@@ -36,7 +36,7 @@ TENANTS = {
                 ],
             },
         ],
-        # 의도적으로 빠뜨린 광고 일자 행 (completeness 테스트용)
+        # ad days left out on purpose (for completeness tests)
         "missing_ads_rows": [("2003", date(2026, 8, 20)), ("2101", date(2026, 10, 12))],
     },
     "tenant2": {
@@ -50,7 +50,7 @@ TENANTS = {
                 "id": "2220000001",
                 "currency": "AUD",
                 "timezone": "Australia/Melbourne",
-                # tenant1 과 같은 캠페인 이름을 일부러 사용 (격리 테스트)
+                # deliberately reuses tenant1's campaign names (isolation test)
                 "campaigns": [("7001", "Brand Search AU"), ("7002", "Generic Search AU")],
             }
         ],
@@ -58,15 +58,15 @@ TENANTS = {
     },
 }
 
-FX_CURRENCIES = {"USD": 1.52, "NZD": 0.91}  # 시작 환율 (→ AUD). JPY 는 의도적으로 없음
+FX_CURRENCIES = {"USD": 1.52, "NZD": 0.91}  # starting rates (→ AUD). JPY is left out on purpose
 
-# 합성 fixture tenant 표시 (API 경고·실계정 smoke 와 구분)
+# Marks synthetic fixture tenants (to tell them apart in API warnings and real-account smoke tests)
 for _t in TENANTS.values():
     _t.setdefault("synthetic", True)
 
 
 def load_local_tenants(path=None):
-    """실계정 tenant 설정(비밀값 없음)을 config/tenants.local.json 에서 읽어 TENANTS 에 추가. 파일은 git 에 올리지 않는다."""
+    """Reads real-account tenant settings (no secrets) from config/tenants.local.json and adds them to TENANTS. The file is never committed."""
     import json
     from pathlib import Path
     p = Path(path) if path else Path(__file__).resolve().parent.parent / "config" / "tenants.local.json"

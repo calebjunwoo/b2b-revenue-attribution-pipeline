@@ -1,7 +1,7 @@
 /**
- * SQL = API = UI 사슬의 마지막 고리.
- * test-fixtures/overview-*.json 은 pytest(tests/test_api.py)가 실제 API 응답으로 만들고, 그 값이
- * mart.kpi_results(SQL)와 같은지 거기서 확인한다. 여기서는 UI 가 그 API 값을 그대로 렌더하는지 확인한다.
+ * The last link in the SQL = API = UI chain.
+ * test-fixtures/overview-*.json are written by pytest (tests/test_api.py) from real API responses, and that test
+ * checks they match mart.kpi_results (SQL). Here we check that the UI renders those API values unchanged.
  */
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";

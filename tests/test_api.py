@@ -1,4 +1,4 @@
-"""W6: 메트릭 API — 20개 KPI 가 SQL 과 같고, drilldown 행으로 다시 계산해도 같고, raw 원본까지 이어진다."""
+"""W6: metrics API — the 20 KPIs match SQL, recomputing from the drilldown rows gives the same values, and the chain reaches the raw source."""
 import json
 import os
 from decimal import Decimal
@@ -118,7 +118,7 @@ def _strip(o):
 
 @pytest.mark.parametrize("period", PERIODS)
 def test_ui_fixture_is_current_api_output(client, period):
-    """dashboard/test-fixtures 는 실제 API 응답이어야 한다(vitest 가 이 파일로 UI 를 검사)."""
+    """dashboard/test-fixtures must be real API responses (vitest checks the UI against these files)."""
     body = _strip(client.get("/api/v1/metrics/overview", params={"period": period}, headers=H()).json())
     text = json.dumps(body, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
     path = UI_FIXTURES / f"overview-tenant1-{period}.json"

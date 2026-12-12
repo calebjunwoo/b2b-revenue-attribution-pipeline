@@ -1,4 +1,4 @@
-"""KPI 결과 테이블(SQL 값 vs 독립 계산 기대값)을 Markdown 으로 출력."""
+"""Writes the KPI results table (SQL value vs independently computed expected value) as Markdown."""
 from decimal import Decimal
 from pathlib import Path
 
@@ -22,14 +22,14 @@ def write_report(conn, tenant: str, path: Path) -> Path:
         "completeness, join_coverage, warnings FROM mart.kpi_results WHERE tenant_id = %s ORDER BY period_label, kpi_order",
         (tenant,),
     ).fetchall()
-    out = [f"# KPI 결과 — {tenant} (합성 데이터, 실제 성과 아님)", "",
-           "SQL 값은 `mart.kpi_results`, 기대값은 `rie/oracle.py`(fixture 를 Python 으로 독립 계산).", ""]
+    out = [f"# KPI results — {tenant} (synthetic data, not real performance)", "",
+           "SQL values come from `mart.kpi_results`; expected values from `rie/oracle.py` (an independent Python calculation over the fixtures).", ""]
     period = None
     for (pl, order, name, val, unit, ccy, basis, srcs, model, comp, cov, warns) in rows:
         if pl != period:
             period = pl
             out += ["", f"## {pl}", "",
-                    "| # | KPI | SQL 값 | 기대값 | 일치 | 단위 | 통화 | date_basis | source | model | completeness | join_coverage | warnings |",
+                    "| # | KPI | SQL value | Expected | Match | Unit | Currency | date_basis | source | model | completeness | join_coverage | warnings |",
                     "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
         e = exp[(pl, name)]
         ok = (val is None and e["value"] is None) or (val is not None and e["value"] is not None and abs(Decimal(val) - Decimal(e["value"])) <= Decimal("0.0001"))

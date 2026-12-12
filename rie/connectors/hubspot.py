@@ -1,12 +1,12 @@
 """HubSpot CRM read-only adapter → raw.hubspot_contacts, raw.hubspot_deals, raw.hubspot_associations.
 
-단계(phase): contacts 검색(증분) → contacts 보관 목록 → deals 검색(증분, 페이지마다 association 일괄 조회)
-→ deals 보관 목록(+association). 각 페이지가 커밋 단위이며 커서에 phase / after / 최대 수정 시각을 남긴다.
+Phases: contacts search (incremental) → archived contacts → deals search (incremental, batch association lookups per page)
+→ archived deals (+associations). Each page is a commit unit, and the cursor records phase / after / the max modified time.
 
-증분 기준: lastmodifieddate(contacts), hs_lastmodifieddate(deals) > 직전 완료 실행의 최대값.
-[확인 필요] search 결과 10,000건 상한(넘으면 실패시키고 범위를 나눠야 함), limit 최댓값, 날짜 필터 값 형식(ms),
-association 변경이 deal 수정 시각을 바꾸는지(안 바꾸면 association 만 바뀐 경우를 놓침), 보관 레코드의 association 조회,
-2026 API 버전·라우팅 변경. 값이 null 인 속성은 raw 에 저장하지 않는다(HubSpot 에서 null = 값 없음).
+Incremental basis: lastmodifieddate (contacts) and hs_lastmodifieddate (deals) > the max of the last completed run.
+[to confirm] the 10,000 search result cap (fail and split the range if exceeded), the maximum limit, the date filter value format (ms),
+whether association changes update the deal's modified time (if not, association-only changes are missed), association lookups on archived records,
+and 2026 API version and routing changes. Properties whose value is null are not stored in raw (in HubSpot null = no value).
 """
 from __future__ import annotations
 

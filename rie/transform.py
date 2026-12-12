@@ -12,7 +12,7 @@ def build_tenant(conn, tenant: str, run_id: str = "manual") -> None:
             "set_config('rie.data_start', %s, true), set_config('rie.data_end', %s, true)",
             (tenant, run_id, DATA_START.isoformat(), DATA_END.isoformat()),
         )
-        # 동일 tenant 동시 재빌드 방지
+        # prevent concurrent rebuilds of the same tenant
         conn.execute("SELECT pg_advisory_xact_lock(hashtext('rie.build:' || %s))", (tenant,))
         for step in STEPS:
             conn.execute((SQL_DIR / step).read_text(encoding="utf-8"))

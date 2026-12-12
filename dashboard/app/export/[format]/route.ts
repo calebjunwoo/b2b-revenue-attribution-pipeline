@@ -1,4 +1,4 @@
-// 브라우저에는 토큰을 주지 않고, 서버가 API export 를 대신 받아 전달한다.
+// The browser never gets the token: the server fetches the API export and passes it on.
 const API = process.env.RIE_API_URL ?? "http://127.0.0.1:8800";
 
 export async function GET(req: Request, { params }: { params: Promise<{ format: string }> }) {

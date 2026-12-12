@@ -8,10 +8,10 @@ function cell(v: unknown): string {
   return String(v);
 }
 
-/** 범용 표. rawLink 가 있으면 각 행의 raw_table/raw_id 로 원본 레코드 화면에 연결. */
+/** Generic table. With rawLink, each row links to its source record via raw_table/raw_id. */
 export function DataTable({ rows, columns, rawLink = false, numeric = [] }:
   { rows: Row[]; columns?: string[]; rawLink?: boolean; numeric?: string[] }) {
-  if (rows.length === 0) return <p className="muted">(행 없음)</p>;
+  if (rows.length === 0) return <p className="muted">(no rows)</p>;
   const cols = columns ?? Object.keys(rows[0]).filter((c) => !["raw_table", "raw_id", "raw_snapshot"].includes(c));
   return (
     <div className="scroll">

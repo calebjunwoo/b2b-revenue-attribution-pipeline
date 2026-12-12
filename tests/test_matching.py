@@ -1,4 +1,4 @@
-"""REV-006: deterministic matching only. unknown/conflicted 보류, 신뢰도 과장 금지."""
+"""REV-006: deterministic matching only. unknown/conflicted are held; confidence is never overstated."""
 import pytest
 
 
@@ -65,24 +65,24 @@ def test_only_deterministic_methods(conn):
 
 
 def test_no_overclaimed_confidence(conn):
-    # direct 인 contact 는 반드시 click_view 증거가 있어야 한다
+    # a direct contact must have click_view evidence
     n = conn.execute("""
         SELECT count(*) FROM staging.attribution a
         WHERE a.entity_type='contact' AND a.confidence_level='direct'
           AND NOT EXISTS (SELECT 1 FROM staging.identity_matches m WHERE m.tenant_id=a.tenant_id
                           AND m.source_ref='contact:'||a.entity_id AND m.method='gclid_click_view')""").fetchone()[0]
     assert n == 0
-    # campaign 이 붙은 contact 는 그 캠페인에 대한 증거 행이 있어야 한다
+    # a contact with a campaign must have an evidence row for that campaign
     n = conn.execute("""
         SELECT count(*) FROM staging.attribution a
         WHERE a.entity_type='contact' AND a.campaign_id IS NOT NULL
           AND NOT EXISTS (SELECT 1 FROM staging.identity_matches m WHERE m.tenant_id=a.tenant_id
                           AND m.source_ref='contact:'||a.entity_id AND m.target_ref='campaign:'||a.campaign_id)""").fetchone()[0]
     assert n == 0
-    # unknown/conflicted 는 채널·캠페인을 갖지 않는다 (CHECK 제약 + 확인)
+    # unknown/conflicted have no channel or campaign (CHECK constraint + check)
     n = conn.execute("SELECT count(*) FROM staging.attribution WHERE status<>'attributed' AND (campaign_id IS NOT NULL OR channel IS NOT NULL)").fetchone()[0]
     assert n == 0
-    # aggregate_only 는 캠페인을 갖지 않는다 (UTM 만으로 특정 광고 확정 금지)
+    # aggregate_only has no campaign (a UTM alone never confirms a specific ad)
     n = conn.execute("SELECT count(*) FROM staging.attribution WHERE confidence_level='aggregate_only' AND campaign_id IS NOT NULL").fetchone()[0]
     assert n == 0
 

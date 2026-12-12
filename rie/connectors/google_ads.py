@@ -1,11 +1,11 @@
 """Google Ads read-only adapter → raw.ads_campaign_daily, raw.ads_click_view.
 
-요청: POST {host}/{version}/customers/{cid}/googleAds:search, body={"query": GAQL, "pageToken": ...}
-헤더: Authorization: Bearer <oauth>, developer-token, (MCC 경유 시) login-customer-id.
-[확인 필요] 사용할 API 버전, page size 고정 여부, click_view 조회 가능 기간.
+Request: POST {host}/{version}/customers/{cid}/googleAds:search, body={"query": GAQL, "pageToken": ...}
+Headers: Authorization: Bearer <oauth>, developer-token, and login-customer-id when going through an MCC.
+[to confirm] the API version to use, whether the page size is fixed, and how far back click_view can be queried.
 
-증분: 계정·스트림별 다음 날짜 커서. 캠페인 지표는 지연 전환 재계산을 반영하려고 완료된 커서에서
-새로 시작할 때 lookback_days 만큼 다시 읽는다(새 fetched_at 스냅샷). click_view 는 하루 단위 조회.
+Incremental: a next-date cursor per account and stream. Campaign metrics re-read lookback_days when a new run starts from
+a completed cursor, to pick up late conversion restatements (new fetched_at snapshots). click_view is queried one day at a time.
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from datetime import date, timedelta
 from rie.connectors.base import Credentials, Request, RetryPolicy, RetryStats, Unit
 
 HOST = "https://googleads.googleapis.com"
-API_VERSION = "v26"  # 2026-11-23 확인: v26.2 가 최신 (release notes). 연결 직전에 다시 확인
+API_VERSION = "v26"  # checked 2026-11-23: v26.2 is the latest (release notes). Check again before connecting
 
 CAMPAIGN_QUERY = ("SELECT customer.currency_code, customer.time_zone, campaign.id, campaign.name, campaign.status, "
                   "segments.date, metrics.cost_micros, metrics.clicks, metrics.impressions, metrics.conversions "
@@ -36,7 +36,7 @@ class GoogleAdsAdapter:
         self.stats = RetryStats()
 
     def _headers(self):
-        h = [("Authorization", f"Bearer {self.creds.token}")]  # developer token 없음 (2026-09-09 종료)
+        h = [("Authorization", f"Bearer {self.creds.token}")]  # no developer token (ended 2026-09-09)
         if self.login_customer_id:
             h.append(("login-customer-id", self.login_customer_id))
         return tuple(h)
