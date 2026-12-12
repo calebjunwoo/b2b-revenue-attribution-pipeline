@@ -4,16 +4,15 @@
 > 이 시스템은 **읽기만** 한다. 광고·CRM 변경, 고객 데이터 업로드, 오프라인 전환 전송 경로는 코드에 없다
 > (`rie/connectors/live_http.py` 의 허용 목록 밖 요청은 네트워크에 닿기 전에 거부된다).
 > 비밀값(클라이언트 보안 비밀, refresh token, HubSpot 토큰)은 **macOS Keychain 에만** 저장되고, 화면·로그·파일·채팅에 나오지 않는다.
-> **비밀값을 Claude 와의 채팅에 붙여 넣지 마세요.** 아래 명령은 모두 직접 터미널에서 실행합니다.
+> **비밀값을 채팅, 이슈, 문서에 붙여 넣지 마세요.** 아래 명령은 모두 직접 터미널에서 실행합니다.
 
-## 0. 이 사용자의 연결 구성 (2026-11-23 확정)
+## 0. 기준 연결 구성 (예시)
 
 | 항목 | 값 | 이 안내에서의 처리 |
 |---|---|---|
 | Google Ads | 광고 계정 1개, **MCC 없음** | `login-customer-id` 생략 (init-tenant 에서 MCC 질문에 Enter) |
 | GA4 | 속성 있음 | property ID 만 필요 |
 | HubSpot | 계정 있음 | service key 1개 발급 |
-| Google 로그인 | 2024년에 만든 패스키 있음 | refresh token 발급 조건 충족 (새 패스키 7일 지연 문제 없음) |
 | Cloud 프로젝트 | **이 프로젝트 전용**으로 새로 만듦 | 다른 프로젝트·세션과 Cloud 프로젝트·OAuth 클라이언트를 공유하지 않음 (기획서의 독립 운영 원칙) |
 
 준비물:
@@ -124,10 +123,10 @@ RIE_ENABLE_LIVE_HTTP=1 .venv/bin/python -m rie.smoke --tenant live1 --source hub
 HubSpot search 는 쿼리당 **최대 10,000건**, 페이지당 최대 200건, 계정당 **초당 5회** 제한이 있다(2026-11-23 확인).
 커넥터는 초당 4회 이하로 보내고, 10,000건을 넘으면 조용히 빠뜨리지 않고 `search_limit_exceeded` 로 실패시킨다.
 
-## 7. 연결 후 Claude 에게 알릴 것 (비밀값 없이)
+## 7. 연결 후 확인할 것 (비밀값 없이)
 
-- "live1 준비 완료" 와 smoke 결과(OK/CHECK)만 알려 주면 된다. 리포트 파일 경로를 알려 주면 집계 수치를 함께 검토한다.
-- 그 전까지 Claude 는 실제 계정을 호출하지 않는다.
+- smoke test 결과(OK/CHECK)와 리포트 파일의 집계 수치를 확인한다. 비밀값은 리포트에 남지 않는다.
+- 세 smoke test가 OK가 되기 전에는 실제 계정으로 파이프라인을 돌리지 않는다.
 
 ## 참고 공식 문서 (2026-11-23 확인)
 
@@ -153,4 +152,4 @@ HubSpot search 는 쿼리당 **최대 10,000건**, 페이지당 최대 200건, �
 2. 같은 프로젝트에서 **Google Ads API Explorer 접근 신청** (승인 확인)
 3. `init-tenant` → `google` → `hubspot` 순서로 인증 스크립트 실행 (MCC 질문은 Enter)
 4. HubSpot 에서 읽기 scope 4개짜리 service key 발급 후 `hubspot` 명령에 붙여 넣기
-5. `status` 로 저장 확인 → smoke test 3개 실행 → 결과(OK/CHECK)와 리포트 경로만 Claude 에게 알리기
+5. `status` 로 저장 확인 → smoke test 3개 실행 → 결과(OK/CHECK)와 리포트 집계 수치 확인

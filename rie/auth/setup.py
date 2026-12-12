@@ -1,4 +1,4 @@
-"""실계정 연결 준비 — 사용자가 직접 실행하는 스크립트. (Claude/CI 는 실행하지 않는다)
+"""실계정 연결 준비 — 사용자가 직접 실행하는 스크립트. (CI 에서는 실행하지 않는다)
 
     .venv/bin/python -m rie.auth.setup init-tenant --tenant live1   # 계정 ID 등 비밀 아닌 설정 → config/tenants.local.json
     .venv/bin/python -m rie.auth.setup google --tenant live1        # Google OAuth 동의 (Ads + GA4 읽기)
